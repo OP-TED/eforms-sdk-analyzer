@@ -138,6 +138,6 @@ public class SchematronParser {
 
   private static void handleError(IError error, Path schematronFilePath) {
     logger.error("Error loading schematron file {} : {}", schematronFilePath.toString(),
-        error.getAsString(new Locale("en")));
+        error.getAsString(Locale.ENGLISH));
   }
 }
