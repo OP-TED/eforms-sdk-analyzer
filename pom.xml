@@ -4,7 +4,7 @@
 
   <groupId>eu.europa.ted.eforms</groupId>
   <artifactId>eforms-sdk-analyzer</artifactId>
-  <version>1.16.0-SNAPSHOT</version>
+  <version>1.17.0-SNAPSHOT</version>
   <packaging>kjar</packaging>
 
   <name>eForms SDK Analyzer</name>
@@ -38,7 +38,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <project.build.outputTimestamp>2025-11-28T08:41:45Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-11-04T13:40:42Z</project.build.outputTimestamp>
 
     <maven.compiler.release>21</maven.compiler.release>
 
@@ -72,7 +72,7 @@
     <version.javadoc.plugin>3.10.0</version.javadoc.plugin>
     <version.source.plugin>3.3.1</version.source.plugin>
     <version.surefire.plugin>3.2.5</version.surefire.plugin>
-    <version.central-publishing.plugin>0.8.0</version.central-publishing.plugin>
+    <version.central-publishing.plugin>0.12.0</version.central-publishing.plugin>
   </properties>
 
   <dependencyManagement>

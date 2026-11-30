@@ -15,7 +15,10 @@ import eu.europa.ted.efx.model.expressions.TypedExpression;
 import eu.europa.ted.efx.model.expressions.scalar.NumericExpression;
 import eu.europa.ted.efx.model.expressions.scalar.StringExpression;
 import eu.europa.ted.efx.model.templates.Conditional;
+import eu.europa.ted.efx.model.templates.FragmentOutline;
+import eu.europa.ted.efx.model.templates.HeaderPart;
 import eu.europa.ted.efx.model.templates.Markup;
+import eu.europa.ted.efx.model.templates.OutlineOffset;
 import eu.europa.ted.efx.model.types.EfxDataType;
 import eu.europa.ted.efx.model.types.EfxTypeLattice;
 
@@ -126,24 +129,33 @@ public class MarkupGeneratorMock implements MarkupGenerator {
     return new Markup("line-break()");
   }
 
+  // A caption is shown as caption(...) before what the template displays after it.
+  private static Markup captioned(Markup caption, Markup displayed) {
+    return caption.isEmpty() ? displayed : new Markup("caption(" + caption.script + ")").join(displayed);
+  }
+
   @Override
-  public Markup composeFragmentDefinition(String name, String number, Set<Conditional> conditionals,
-      Markup content, Markup children, Set<Parameter> parameters, TranslatorContext translatorContext) {
+  public Markup composeFragmentDefinition(String name, FragmentOutline outline,
+      List<Conditional> conditionals, Markup caption, Markup content, Markup children,
+      Set<Parameter> parameters, TranslatorContext translatorContext) {
+    final String number = outline.getNumber();
+    final Markup captionedContent = captioned(caption, content);
     String contents = "";
 
     if (conditionals != null && !conditionals.isEmpty()) {
       contents = conditionals.stream()
-          .map(c -> String.format("when %s: %s", c.getCondition().getScript(), c.getMarkup().script))
+          .map(c -> String.format("when %s: %s", c.getCondition().getScript(),
+              captioned(c.getCaption(), c.getMarkup()).script))
           .collect(Collectors.joining(", ", contents, ""));
-      if (content.isEmpty()) {
+      if (captionedContent.isEmpty()) {
         contents += ", otherwise nothing";
       } else {
-        contents += ", otherwise: " + content.script;
+        contents += ", otherwise: " + captionedContent.script;
       }
       contents = "choose { " + contents + " }";
 
     } else {
-      contents = content.script;
+      contents = captionedContent.script;
     }
 
     if (children != null && !children.isEmpty()) {
@@ -166,7 +178,8 @@ public class MarkupGeneratorMock implements MarkupGenerator {
   }
 
   @Override
-  public Markup renderFragmentInvocation(String name, Set<Argument> arguments, TranslatorContext translatorContext) {
+  public Markup renderFragmentInvocation(String name, OutlineOffset offset,
+      Set<Argument> arguments, TranslatorContext translatorContext) {
     return new Markup(String.format("call(%s(%s))", name,
         arguments.stream()
             .map(arg -> String.format("%s:%s=%s", arg.getType(), arg.getName(), arg.getValue()))
@@ -174,19 +187,36 @@ public class MarkupGeneratorMock implements MarkupGenerator {
   }
 
   @Override
-  public Markup composeOutputFile(List<Markup> globals, List<Markup> body, List<Markup> summary, List<Markup> navigation, final List<Markup> fragments) {
+  public Markup composeOutputFile(List<Markup> globals, List<Markup> body, List<Markup> summary, List<Markup> navigation, final Markup header, final List<Markup> fragments) {
     var renderedGlobals = renderSection("GLOBALS", globals);
     var renderedTemplates = renderSection("TEMPLATES", fragments);
     var renderedMain = renderSection("MAIN", body);
     var renderedSummary = renderSection("SUMMARY", summary);
     var renderedNavigation = renderSection("NAV", navigation);
+    // The header comes last, so that a template without one is rendered as before.
+    var renderedHeader = header.isEmpty() ? "" : renderSection("HEADER", List.of(header));
 
-    return new Markup(String.format("%1$s%6$s%2$s%6$s%3$s%6$s%4$s%6$s%5$s",
+    return new Markup(String.format("%1$s%7$s%2$s%7$s%3$s%7$s%4$s%7$s%5$s%7$s%6$s",
         renderedGlobals,
         renderedTemplates,
         renderedMain,
         renderedSummary,
-        renderedNavigation, "\n").trim());
+        renderedNavigation,
+        renderedHeader, "\n").trim());
+  }
+
+  @Override
+  public Markup composeNoticeHeader(final Map<HeaderPart, Markup> parts, final List<Markup> lines,
+      final TranslatorContext translatorContext) {
+    // A template without a header has an empty one.
+    if (parts.isEmpty() && lines.isEmpty()) {
+      return Markup.empty();
+    }
+    return new Markup(String.format("header { %s; lines: %s }",
+        parts.entrySet().stream()
+            .map(part -> String.format("%s: %s", part.getKey(), part.getValue().script))
+            .collect(Collectors.joining(", ")),
+        lines.stream().map(line -> line.script).collect(Collectors.joining(", "))));
   }
 
   private String renderSection(String heading, List<Markup> markupList) {
