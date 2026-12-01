@@ -16,15 +16,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import eu.europa.ted.eforms.sdk.SdkConstants.SdkResource;
 import eu.europa.ted.eforms.sdk.SdkSymbolResolver;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.entity.SdkCodelist;
 import eu.europa.ted.eforms.sdk.entity.SdkNode;
 import eu.europa.ted.eforms.sdk.repository.SdkCodelistRepository;
-import eu.europa.ted.eforms.sdk.repository.SdkDataTypeRepository;
-import eu.europa.ted.eforms.sdk.repository.SdkFieldRepository;
-import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
-import eu.europa.ted.eforms.sdk.repository.SdkNoticeTypeRepository;
+import eu.europa.ted.eforms.sdk.repository.SdkRepositoryFactory;
 
 @SdkComponent(versions = { "1", "2" }, componentType = SdkComponentType.SYMBOL_RESOLVER,
     qualifier = SdkAnalyzerSymbolResolver.QUALIFIER)
@@ -56,25 +54,24 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
   @Override
   protected void loadMapData(final String sdkVersion, final Path sdkRootPath)
       throws InstantiationException {
-    Path jsonPath = Path.of(sdkRootPath.toString(), SdkResource.FIELDS_JSON.getPath().toString());
-    Path codelistsPath =
-        Path.of(sdkRootPath.toString(), SdkResource.CODELISTS.getPath().toString());
-    Path noticeTypesPath =
-        Path.of(sdkRootPath.toString(), SdkResource.NOTICE_TYPES_JSON.getPath().toString());
+    final SdkVersion version = new SdkVersion(sdkVersion);
 
     // Load nodes first (fields depend on nodes for parent wiring)
-    this.nodeById = new SdkNodeRepository(sdkVersion, jsonPath);
+    this.nodeById = SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(version, sdkRootPath);
 
     // Load fields with parent node wiring
-    this.fieldById = new SdkFieldRepository(sdkVersion, jsonPath, this.nodeById);
+    this.fieldById =
+        SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(version, sdkRootPath, this.nodeById);
 
-    this.noticeTypesById = new SdkNoticeTypeRepository(sdkVersion, noticeTypesPath);
-    this.dataTypeById = SdkDataTypeRepository.createDefault();
+    this.noticeTypesById =
+        SdkRepositoryFactory.getSdkNoticeTypeRepositoryFromFolder(version, sdkRootPath);
+    this.dataTypeById =
+        SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(version, sdkRootPath);
 
     // Nodes, fields and notice types are fully populated above (eager). The structures that load on
     // demand — node ancestry (cached per node), the cached root node, and codelist contents — are
     // resolved here, so the resolver becomes read-only and safe to share across the EFX worker threads.
-    this.codelistById = prewarm(sdkRootPath, codelistsPath, sdkVersion);
+    this.codelistById = prewarm(sdkRootPath, version);
   }
 
   /**
@@ -84,8 +81,7 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
    * plain {@link HashMap} snapshot, whose {@code get()} is a pure read. If the index cannot be read we
    * return the lazy repository and leave {@link #readOnly} {@code false}, keeping the validator serial.
    */
-  private Map<String, SdkCodelist> prewarm(final Path sdkRootPath, final Path codelistsPath,
-      final String sdkVersion) throws InstantiationException {
+  private Map<String, SdkCodelist> prewarm(final Path sdkRootPath, final SdkVersion sdkVersion) {
     // Node ancestry is cached lazily on each shared node; compute it now so later reads never race.
     this.nodeById.values().forEach(node -> {
       try {
@@ -105,7 +101,8 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
       logger.debug("Could not pre-resolve the root node: {}", e.getMessage());
     }
 
-    final SdkCodelistRepository codelists = new SdkCodelistRepository(sdkVersion, codelistsPath);
+    final SdkCodelistRepository codelists =
+        SdkRepositoryFactory.getSdkCodelistRepositoryFromFolder(sdkVersion, sdkRootPath);
     final Set<String> codelistIds = readCodelistIds(sdkRootPath);
     if (codelistIds.isEmpty()) {
       logger.warn("Could not enumerate codelist ids; EFX validation will run single-threaded");
