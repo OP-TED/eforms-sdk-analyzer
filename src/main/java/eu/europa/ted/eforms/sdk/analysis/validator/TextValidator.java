@@ -28,13 +28,13 @@ public class TextValidator implements Validator {
 
   private final Set<ValidationResult> results;
 
-  public TextValidator(Path sdkRoot) throws FileNotFoundException {
-    Validate.notNull(sdkRoot, "Undefined SDK root path");
-    if (!Files.isDirectory(sdkRoot)) {
-      throw new FileNotFoundException(sdkRoot.toString());
+  public TextValidator(Path sdkFolder) throws FileNotFoundException {
+    Validate.notNull(sdkFolder, "Undefined SDK folder");
+    if (!Files.isDirectory(sdkFolder)) {
+      throw new FileNotFoundException(sdkFolder.toString());
     }
 
-    this.sdkLoader = new SdkLoader(Path.of(sdkRoot.toString()));
+    this.sdkLoader = new SdkLoader(Path.of(sdkFolder.toString()));
 
     this.results = new HashSet<>();
   }

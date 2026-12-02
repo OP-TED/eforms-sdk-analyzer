@@ -24,10 +24,10 @@ class DocumentTypeFactTest {
   }
 
   @Test
-  void schemaLocationIsAssumedValidWhenSdkRootIsNull() {
+  void schemaLocationIsAssumedValidWhenSdkFolderIsNull() {
     // Defensive: the rule that calls schemaLocationExists is tagged @source(FILE)
-    // so it is normally skipped when sdkRoot is null on SdkUnit (DATABASE case).
-    // But a custom FILE-source could still produce a null sdkRoot (in-memory
+    // so it is normally skipped when sdkFolder is null on SdkUnit (DATABASE case).
+    // But a custom FILE-source could still produce a null sdkFolder (in-memory
     // file-system reader, etc.) — in that case the check is not applicable,
     // and we must not NPE.
     final DocumentTypeFact fact = new DocumentTypeFact(
@@ -37,7 +37,7 @@ class DocumentTypeFactTest {
   }
 
   @Test
-  void schemaLocationExistsAgainstSdkRoot(@TempDir final Path tmp) throws Exception {
+  void schemaLocationExistsAgainstSdkFolder(@TempDir final Path tmp) throws Exception {
     final Path schema = tmp.resolve("schemas").resolve("notice-types").resolve("X01.xsd");
     Files.createDirectories(schema.getParent());
     Files.createFile(schema);

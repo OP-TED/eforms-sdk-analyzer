@@ -65,7 +65,7 @@ import eu.europa.ted.efx.interfaces.ValidatorGenerator;
 public class EfxValidator implements Validator {
   private static final Logger logger = LoggerFactory.getLogger(EfxValidator.class);
 
-  private final Path sdkRoot;
+  private final Path sdkFolder;
   private final String sdkVersion;
 
   private final SdkLoader sdkLoader;
@@ -77,19 +77,19 @@ public class EfxValidator implements Validator {
   // report groups EFX errors by category rather than by their unique per-instance messages.
   private final Queue<Finding> findings = new ConcurrentLinkedQueue<>();
 
-  public EfxValidator(final Path sdkRoot) throws IOException {
-    this.sdkRoot = Validate.notNull(sdkRoot, "Undefined SDK root path");
+  public EfxValidator(final Path sdkFolder) throws IOException {
+    this.sdkFolder = Validate.notNull(sdkFolder, "Undefined SDK folder");
 
-    if (!Files.isDirectory(sdkRoot)) {
-      throw new FileNotFoundException(sdkRoot.toString());
+    if (!Files.isDirectory(sdkFolder)) {
+      throw new FileNotFoundException(sdkFolder.toString());
     }
 
-    final SdkMetadata sdkMetadata = SdkMetadataParser.loadSdkMetadata(sdkRoot);
+    final SdkMetadata sdkMetadata = SdkMetadataParser.loadSdkMetadata(sdkFolder);
     this.sdkVersion = new SdkVersion(sdkMetadata.getVersion()).toStringWithoutPatch();
 
-    this.dependencyFactory = new DependencyFactory(sdkRoot);
+    this.dependencyFactory = new DependencyFactory(sdkFolder);
 
-    this.sdkLoader = new SdkLoader(Path.of(sdkRoot.toString()));
+    this.sdkLoader = new SdkLoader(Path.of(sdkFolder.toString()));
 
     // Thread-safe: the EFX passes may run their translations across worker threads.
     this.results = ConcurrentHashMap.newKeySet();
@@ -145,7 +145,7 @@ public class EfxValidator implements Validator {
   }
 
   private void validateTemplate(final TedefoViewTemplateIndex template) {
-    final Path templatePath = Path.of(sdkRoot.toString(),
+    final Path templatePath = Path.of(sdkFolder.toString(),
         SdkResource.VIEW_TEMPLATES.getPath().toString(), template.getFilename());
     logger.debug("Compiling template [{}] using file [{}]", template.getId(), templatePath);
     try {
@@ -422,10 +422,10 @@ public class EfxValidator implements Validator {
   }
 
   private static final class DependencyFactory implements TranslatorDependencyFactory {
-    private final Path sdkRoot;
+    private final Path sdkFolder;
 
-    private DependencyFactory(final Path sdkRoot) {
-      this.sdkRoot = sdkRoot;
+    private DependencyFactory(final Path sdkFolder) {
+      this.sdkFolder = sdkFolder;
     }
 
     @Override
@@ -433,7 +433,7 @@ public class EfxValidator implements Validator {
       try {
         // We want SdkAnalyzerSymbolResolver, so always indicate its qualifier
         return ComponentFactory.getSymbolResolver(sdkVersion, SdkAnalyzerSymbolResolver.QUALIFIER,
-            sdkRoot);
+            sdkFolder);
       } catch (InstantiationException e) {
         throw new RuntimeException(e.getMessage(), e);
       }

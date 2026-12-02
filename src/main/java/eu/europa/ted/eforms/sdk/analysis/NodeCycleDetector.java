@@ -31,8 +31,8 @@ final class NodeCycleDetector {
    * Whether any node in {@code fields.json} lies on a {@code parentId} cycle. Returns {@code false}
    * (treated as acyclic) when the file cannot be read — that failure is reported by the loader.
    */
-  static boolean hasNodeCycle(final Path sdkRoot) {
-    final Map<String, String> parentById = readParents(sdkRoot);
+  static boolean hasNodeCycle(final Path sdkFolder) {
+    final Map<String, String> parentById = readParents(sdkFolder);
     for (final String start : parentById.keySet()) {
       final Set<String> seen = new HashSet<>();
       String current = start;
@@ -49,9 +49,9 @@ final class NodeCycleDetector {
   }
 
   /** Maps each node id to its {@code parentId} (or {@code null} for the root / a missing parent). */
-  private static Map<String, String> readParents(final Path sdkRoot) {
+  private static Map<String, String> readParents(final Path sdkFolder) {
     final Path fieldsJson =
-        Path.of(sdkRoot.toString(), SdkResource.FIELDS_JSON.getPath().toString());
+        Path.of(sdkFolder.toString(), SdkResource.FIELDS_JSON.getPath().toString());
     final Map<String, String> parentById = new HashMap<>();
     try {
       final JsonNode root = new ObjectMapper().readTree(fieldsJson.toFile());

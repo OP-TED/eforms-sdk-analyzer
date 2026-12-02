@@ -18,10 +18,10 @@ class SchematronValidatorTest {
 
   @Test
   void executionErrorCarriesThePreciseXpathDetail() throws Exception {
-    final Path sdkRoot =
+    final Path sdkFolder =
         Path.of(getClass().getResource("/eforms-sdk-tests/tedefo-2767/invalid").toURI());
 
-    final SchematronValidator validator = new SchematronValidator(sdkRoot);
+    final SchematronValidator validator = new SchematronValidator(sdkFolder);
     validator.validate();
 
     final Set<String> messages = validator.getErrors().stream()
