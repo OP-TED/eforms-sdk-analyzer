@@ -81,7 +81,8 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
    * plain {@link HashMap} snapshot, whose {@code get()} is a pure read. If the index cannot be read we
    * return the lazy repository and leave {@link #readOnly} {@code false}, keeping the validator serial.
    */
-  private Map<String, SdkCodelist> prewarm(final Path sdkRootPath, final SdkVersion sdkVersion) {
+  private Map<String, SdkCodelist> prewarm(final Path sdkRootPath, final SdkVersion sdkVersion)
+      throws InstantiationException {
     // Node ancestry is cached lazily on each shared node; compute it now so later reads never race.
     this.nodeById.values().forEach(node -> {
       try {
