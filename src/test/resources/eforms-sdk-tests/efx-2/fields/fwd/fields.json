@@ -1,0 +1,351 @@
+{
+  "fields" : [ {
+    "id" : "BT-01(c)-Procedure",
+    "parentNodeId" : "ND-LocalLegalBasisWithID",
+    "name" : "Procedure Legal Basis (ID)",
+    "btId" : "BT-01",
+    "xpathAbsolute" : "/*/cac:TenderingTerms/cac:ProcurementLegislationDocumentReference[not(cbc:ID/text()=('CrossBorderLaw','LocalLegalBasis'))]/cbc:ID[not(text()=('CrossBorderLaw','LocalLegalBasis'))]",
+    "xpathRelative" : "cbc:ID[not(text()=('CrossBorderLaw','LocalLegalBasis'))]",
+    "xsdSequenceOrder" : [ {
+      "cbc:ID" : 2
+    } ],
+    "type" : "id",
+    "legalType" : "CODE",
+    "repeatable" : false,
+    "forbidden" : {
+      "value" : false,
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "noticeTypes" : [ "X01", "X02" ],
+        "condition" : "WITH ND-Root COMPUTE (1 == 1",
+        "value" : true,
+        "severity" : "ERROR"
+      } ]
+    }
+  }, {
+    "id" : "BT-01(d)-Procedure",
+    "parentNodeId" : "ND-LocalLegalBasisWithID",
+    "name" : "Procedure Legal Basis (Description)",
+    "btId" : "BT-01",
+    "xpathAbsolute" : "/*/cac:TenderingTerms/cac:ProcurementLegislationDocumentReference[not(cbc:ID/text()=('CrossBorderLaw','LocalLegalBasis'))]/cbc:DocumentDescription",
+    "xpathRelative" : "cbc:DocumentDescription",
+    "xsdSequenceOrder" : [ {
+      "cbc:DocumentDescription" : 15
+    } ],
+    "type" : "text-multilingual",
+    "legalType" : "CODE",
+    "maxLength" : 400,
+    "repeatable" : false,
+    "forbidden" : {
+      "value" : false,
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "noticeTypes" : [ "X01", "X02" ],
+        "value" : true,
+        "severity" : "ERROR"
+      } ]
+    }
+  }, {
+    "id" : "BT-01(e)-Procedure",
+    "parentNodeId" : "ND-LocalLegalBasisNoID",
+    "name" : "Procedure Legal Basis (NoID)",
+    "btId" : "BT-01",
+    "xpathAbsolute" : "/*/cac:TenderingTerms/cac:ProcurementLegislationDocumentReference[cbc:ID/text()='LocalLegalBasis']/cbc:ID[text()='LocalLegalBasis']",
+    "xpathRelative" : "cbc:ID[text()='LocalLegalBasis']",
+    "xsdSequenceOrder" : [ {
+      "cbc:ID" : 2
+    } ],
+    "type" : "id",
+    "legalType" : "CODE",
+    "repeatable" : false,
+    "forbidden" : {
+      "value" : false,
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "noticeTypes" : [ "X01", "X02" ],
+        "value" : true,
+        "severity" : "ERROR"
+      } ]
+    }
+  }, {
+    "id" : "BT-01(f)-Procedure",
+    "parentNodeId" : "ND-LocalLegalBasisNoID",
+    "name" : "Procedure Legal Basis (NoID Description)",
+    "btId" : "BT-01",
+    "xpathAbsolute" : "/*/cac:TenderingTerms/cac:ProcurementLegislationDocumentReference[cbc:ID/text()='LocalLegalBasis']/cbc:DocumentDescription",
+    "xpathRelative" : "cbc:DocumentDescription",
+    "xsdSequenceOrder" : [ {
+      "cbc:DocumentDescription" : 15
+    } ],
+    "type" : "text-multilingual",
+    "legalType" : "CODE",
+    "maxLength" : 400,
+    "repeatable" : false,
+    "forbidden" : {
+      "value" : false,
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "noticeTypes" : [ "X01", "X02" ],
+        "value" : true,
+        "severity" : "ERROR"
+      } ]
+    }
+  }, {
+    "id" : "BT-01-notice",
+    "parentNodeId" : "ND-Root",
+    "name" : "Procedure Legal Basis",
+    "btId" : "BT-01",
+    "xpathAbsolute" : "/*/cbc:RegulatoryDomain",
+    "xpathRelative" : "cbc:RegulatoryDomain",
+    "xsdSequenceOrder" : [ {
+      "cbc:RegulatoryDomain" : 18
+    } ],
+    "type" : "code",
+    "legalType" : "CODE",
+    "repeatable" : false,
+    "mandatory" : {
+      "value" : false,
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "noticeTypes" : [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "CEI", "T01", "T02", "X01", "X02" ],
+        "condition" : "WITH ND-Root COMPUTE (2 == 2",
+        "value" : true,
+        "severity" : "ERROR"
+      } ]
+    },
+    "codelist" : {
+      "value" : {
+        "id" : "eforms-legal-basis",
+        "type" : "flat"
+      },
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "condition" : "WITH ND-Root COMPUTE (3 == 3",
+        "value" : {
+          "id" : "eforms-legal-basis",
+          "type" : "flat"
+        },
+        "severity" : "ERROR"
+      } ]
+    }
+  }, {
+    "id" : "BT-02-notice",
+    "parentNodeId" : "ND-Root",
+    "name" : "Notice Type",
+    "btId" : "BT-02",
+    "xpathAbsolute" : "/*/cbc:NoticeTypeCode",
+    "xpathRelative" : "cbc:NoticeTypeCode",
+    "xsdSequenceOrder" : [ {
+      "cbc:NoticeTypeCode" : 19
+    } ],
+    "type" : "code",
+    "legalType" : "CODE",
+    "repeatable" : false,
+    "mandatory" : {
+      "value" : false,
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "noticeTypes" : [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "CEI", "T01", "T02", "X01", "X02" ],
+        "value" : true,
+        "severity" : "ERROR"
+      } ]
+    },
+    "codelist" : {
+      "value" : {
+        "id" : "notice-type",
+        "type" : "flat"
+      },
+      "severity" : "ERROR"
+    },
+    "assert" : {
+      "value" : "WITH ND-Root COMPUTE TRUE",
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "value" : "WITH ND-Root COMPUTE ((BT-01-notice == '32014L0023') and (BT-02-notice in ['pin-cfc-social','cn-standard','veat','can-standard','can-social','can-modif'])) or not(BT-01-notice == '32014L0023')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-0100"
+      }, {
+        "value" : "WITH ND-Root COMPUTE ((OPP-070-notice in ['1','4','7','10','12','16','20','23','25','29','33','36','38'] or (OPP-070-notice == 'E5' and BT-01-notice == '32014L0024')) and not(BT-02-notice == 'subco')) or not(OPP-070-notice in ['1','4','7','10','12','16','20','23','25','29','33','36','38'] or (OPP-070-notice == 'E5' and BT-01-notice == '32014L0024'))",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-0102"
+      }, {
+        "value" : "WITH ND-Root COMPUTE ((BT-03-notice == 'bri') and (BT-02-notice in [bri])) or not(BT-03-notice == 'bri')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-0103"
+      }, {
+        "value" : "WITH ND-Root COMPUTE ((BT-03-notice == 'competition') and (BT-02-notice in [...competition])) or not(BT-03-notice == 'competition')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-0105"
+      }, {
+        "value" : "WITH ND-Root COMPUTE ((BT-03-notice == 'cont-modif') and (BT-02-notice in [...cont-modif])) or not(BT-03-notice == 'cont-modif')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-0106"
+      }, {
+        "value" : "WITH ND-Root COMPUTE ((BT-03-notice == 'dir-awa-pre') and (BT-02-notice in [...dir-awa-pre])) or not(BT-03-notice == 'dir-awa-pre')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-0107"
+      }, {
+        "value" : "WITH ND-Root COMPUTE ((BT-03-notice == 'planning') and (BT-02-notice in [...planning])) or not(BT-03-notice == 'planning')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-0108"
+      }, {
+        "value" : "WITH ND-Root COMPUTE ((BT-03-notice == 'result') and (BT-02-notice in [...result])) or not(BT-03-notice == 'result')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-0109"
+      }, {
+        "condition" : "WITH ND-Root COMPUTE (TRUE",
+        "value" : "WITH ND-Root COMPUTE TRUE",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-BT-00002-9001"
+      } ]
+    }
+  }, {
+    "id" : "BT-03-notice",
+    "parentNodeId" : "ND-Root",
+    "name" : "Form Type",
+    "btId" : "BT-03",
+    "xpathAbsolute" : "/*/cbc:NoticeTypeCode/@listName",
+    "xpathRelative" : "cbc:NoticeTypeCode/@listName",
+    "xsdSequenceOrder" : [ {
+      "cbc:NoticeTypeCode" : 19
+    } ],
+    "type" : "code",
+    "attributeName" : "listName",
+    "attributeOf" : "BT-02-notice",
+    "legalType" : "CODE",
+    "disclosureControl" : {
+      "groupId" : "eop-info",
+      "withholdingCondition" : "WITH ND-Root COMPUTE (4 == 4",
+      "undisclosedFieldSelector" : "WITH ND-Root SELECT ("
+    },
+    "repeatable" : false,
+    "mandatory" : {
+      "value" : false,
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "noticeTypes" : [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "CEI", "T01", "T02", "X01", "X02" ],
+        "value" : true,
+        "severity" : "ERROR"
+      } ]
+    },
+    "codelist" : {
+      "value" : {
+        "id" : "form-type",
+        "type" : "flat"
+      },
+      "severity" : "ERROR"
+    }
+  }, {
+    "id" : "OPP-070-notice",
+    "parentNodeId" : "ND-RootExtension",
+    "name" : "Notice Subtype",
+    "btId" : "OPP-070",
+    "xpathAbsolute" : "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeSubType/cbc:SubTypeCode",
+    "xpathRelative" : "efac:NoticeSubType/cbc:SubTypeCode",
+    "xsdSequenceOrder" : [ {
+      "efac:NoticeSubType" : 18
+    }, {
+      "cbc:SubTypeCode" : 1
+    } ],
+    "type" : "code",
+    "attributes" : [ "OPP-070-notice-List" ],
+    "repeatable" : false,
+    "mandatory" : {
+      "value" : false,
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "noticeTypes" : [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "CEI", "T01", "T02", "X01", "X02" ],
+        "value" : true,
+        "severity" : "ERROR"
+      } ]
+    },
+    "codelist" : {
+      "value" : {
+        "id" : "notice-subtype",
+        "type" : "flat"
+      },
+      "severity" : "ERROR"
+    },
+    "assert" : {
+      "value" : "WITH ND-Root COMPUTE TRUE",
+      "severity" : "ERROR",
+      "constraints" : [ {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'brin-ecs') and (OPP-070-notice in [...brin-ecs])) or not(BT-02-notice == 'brin-ecs')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0100"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'brin-eeig') and (OPP-070-notice in [...brin-eeig])) or not(BT-02-notice == 'brin-eeig')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0101"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'can-desg') and (OPP-070-notice in [...can-desg])) or not(BT-02-notice == 'can-desg')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0102"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'can-modif') and (OPP-070-notice in [...can-modif])) or not(BT-02-notice == 'can-modif')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0103"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'can-social') and (OPP-070-notice in [...can-social])) or not(BT-02-notice == 'can-social')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0104"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'can-standard') and (OPP-070-notice in [...can-standard])) or not(BT-02-notice == 'can-standard')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0105"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'can-tran') and (OPP-070-notice in [...can-tran])) or not(BT-02-notice == 'can-tran')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0106"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'cn-desg') and (OPP-070-notice in [...cn-desg])) or not(BT-02-notice == 'cn-desg')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0107"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'cn-social') and (OPP-070-notice in [...cn-social])) or not(BT-02-notice == 'cn-social')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0108"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'cn-standard') and (OPP-070-notice in [...cn-standard])) or not(BT-02-notice == 'cn-standard')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0109"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'pin-buyer') and (OPP-070-notice in [...pin-buyer])) or not(BT-02-notice == 'pin-buyer')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0111"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'pin-cfc-social') and (OPP-070-notice in [...pin-cfc-social])) or not(BT-02-notice == 'pin-cfc-social')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0112"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'pin-cfc-standard') and (OPP-070-notice in [...pin-cfc-standard])) or not(BT-02-notice == 'pin-cfc-standard')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0113"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'pin-only') and (OPP-070-notice in [...pin-only])) or not(BT-02-notice == 'pin-only')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0114"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'pin-rtl') and (OPP-070-notice in [...pin-rtl])) or not(BT-02-notice == 'pin-rtl')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0115"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'pin-tran') and (OPP-070-notice in [...pin-tran])) or not(BT-02-notice == 'pin-tran')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0116"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'qu-sy') and (OPP-070-notice in [...qu-sy])) or not(BT-02-notice == 'qu-sy')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0117"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'subco') and (OPP-070-notice in [...subco])) or not(BT-02-notice == 'subco')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0118"
+      }, {
+        "value" : "WITH ND-RootExtension COMPUTE ((BT-02-notice == 'veat') and (OPP-070-notice in [...veat])) or not(BT-02-notice == 'veat')",
+        "severity" : "ERROR",
+        "message" : "rule|text|BR-OPP-00070-0119"
+      } ]
+    }
+  } ]
+}

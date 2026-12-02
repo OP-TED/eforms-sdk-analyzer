@@ -20,10 +20,10 @@ class TextValidatorTest {
 
   @Test
   void errorMessageNamesTheOffendingLabelIdentifiers() throws Exception {
-    final Path sdkRoot =
+    final Path sdkFolder =
         Path.of(getClass().getResource("/eforms-sdk-tests/tedefo-3301/invalid").toURI());
 
-    final TextValidator validator = new TextValidator(sdkRoot);
+    final TextValidator validator = new TextValidator(sdkFolder);
     validator.validate();
 
     final Set<ValidationResult> errors = validator.getErrors();

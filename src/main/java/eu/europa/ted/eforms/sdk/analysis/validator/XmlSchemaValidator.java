@@ -54,13 +54,13 @@ public class XmlSchemaValidator implements Validator {
 
   private Set<QName> visited;
 
-  public XmlSchemaValidator(Path sdkRoot) throws IOException {
-    Validate.notNull(sdkRoot, "Undefined SDK root path");
-    if (!Files.isDirectory(sdkRoot)) {
-      throw new FileNotFoundException(sdkRoot.toString());
+  public XmlSchemaValidator(Path sdkFolder) throws IOException {
+    Validate.notNull(sdkFolder, "Undefined SDK folder");
+    if (!Files.isDirectory(sdkFolder)) {
+      throw new FileNotFoundException(sdkFolder.toString());
     }
 
-    this.sdkLoader = new SdkLoader(Path.of(sdkRoot.toString()));
+    this.sdkLoader = new SdkLoader(Path.of(sdkFolder.toString()));
     this.documentTypes = sdkLoader.getNoticeTypesForIndex().getDocumentTypes();
 
     documentTypes.forEach(dt -> {

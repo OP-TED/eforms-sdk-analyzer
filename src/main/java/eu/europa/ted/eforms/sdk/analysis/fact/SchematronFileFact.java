@@ -91,9 +91,9 @@ public class SchematronFileFact implements SdkComponentFact<String> {
 
   @Override
   public String getId() {
-    // Display the path relative to the SDK root. Every schematron lives under <root>/schematrons/,
-    // so the portion from that segment onwards is the SDK-relative path; the absolute path is kept
-    // by the domain object for reading and include resolution.
+    // Display the path relative to the SDK folder. Every schematron lives under
+    // <SDK folder>/schematrons/, so the portion from that segment onwards is the SDK-relative path;
+    // the absolute path is kept by the domain object for reading and include resolution.
     final Path path = schematronFile.getPath();
     for (int i = 0; i < path.getNameCount(); i++) {
       if ("schematrons".equals(path.getName(i).toString())) {

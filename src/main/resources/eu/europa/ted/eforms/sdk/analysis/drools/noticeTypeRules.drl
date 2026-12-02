@@ -67,7 +67,7 @@ rule "Document types use existing schemaLocation"
   @source(FILE)
   @problem("Document type's schema location does not exist")
 when
-  /documentTypes[ $dt: this, $schemaLocation: schemaLocation, !schemaLocationExists(sdkRoot) ]
+  /documentTypes[ $dt: this, $schemaLocation: schemaLocation, !schemaLocationExists(sdkFolder) ]
 then
   results.add(new ValidationResult($dt, "Referenced schema location " + $schemaLocation + " does not exist", ValidationStatusEnum.ERROR));
 end

@@ -46,30 +46,32 @@ public class SdkAnalyzer {
 
   private SdkAnalyzer() {}
 
-  /** Runs the full analysis of the SDK at {@code sdkRoot} — every validator, including EFX. */
-  public static int analyze(final Path sdkRoot) throws Exception {
-    return analyze(sdkRoot, false);
+  /** Runs the full analysis of the SDK at {@code sdkFolder} — every validator, including EFX. */
+  public static int analyze(final Path sdkFolder) throws Exception {
+    return analyze(sdkFolder, false);
   }
 
   /**
-   * Runs the analysis of the SDK at {@code sdkRoot}, optionally skipping EFX. Package-private: the
-   * public entry point is {@link #analyze(Path)} (a full analysis); skipping EFX is an internal
+   * Runs the analysis of the SDK at {@code sdkFolder}, optionally skipping EFX. Package-private:
+   * the public entry point is {@link #analyze(Path)} (a full analysis); skipping EFX is an internal
    * debugging option, exposed on the command line via {@code --skip-efx}.
    *
    * @param skipEfx when {@code true}, skips the slow EFX translation pass; the other validators are
    *        unaffected.
    */
-  static int analyze(final Path sdkRoot, final boolean skipEfx) throws Exception {
-    logger.info("Analyzing SDK under folder [{}]", sdkRoot);
+  static int analyze(final Path sdkFolder, final boolean skipEfx) throws Exception {
+    logger.info("Analyzing SDK under folder [{}]", sdkFolder);
 
     // Each validator is built lazily inside the guarded run loop, so a constructor failure (e.g. a
     // malformed SDK that breaks metadata parsing) is caught and reported like any other validator
     // crash instead of aborting the whole run. Translation-text checks (invalid characters,
     // label-identifier leaks) run as drools rules inside SdkValidator, so there is no TextValidator.
     final Map<String, ValidatorFactory> validators = new LinkedHashMap<>();
-    validators.put(XmlSchemaValidator.class.getSimpleName(), () -> new XmlSchemaValidator(sdkRoot));
-    validators.put(SchematronValidator.class.getSimpleName(), () -> new SchematronValidator(sdkRoot));
-    validators.put(SdkValidator.class.getSimpleName(), () -> new SdkValidator(sdkRoot));
+    validators.put(XmlSchemaValidator.class.getSimpleName(),
+        () -> new XmlSchemaValidator(sdkFolder));
+    validators.put(SchematronValidator.class.getSimpleName(),
+        () -> new SchematronValidator(sdkFolder));
+    validators.put(SdkValidator.class.getSimpleName(), () -> new SdkValidator(sdkFolder));
 
     // EFX validation is independent of the rule engine and is by far the slowest pass; --skip-efx
     // omits it so rule debugging runs do not pay for it. It also walks node ancestry, which loops
@@ -77,17 +79,17 @@ public class SdkAnalyzer {
     // (those are reported separately by the node-hierarchy rules; resolve them and re-run for EFX).
     if (skipEfx) {
       logger.info("Skipping EFX validation (--skip-efx)");
-    } else if (NodeCycleDetector.hasNodeCycle(sdkRoot)) {
+    } else if (NodeCycleDetector.hasNodeCycle(sdkFolder)) {
       logger.warn("Skipping EFX validation: the SDK has cyclic node references (reported by the node "
           + "hierarchy checks). EFX translation cannot run until they are resolved.");
     } else {
-      validators.put(EfxValidator.class.getSimpleName(), () -> new EfxValidator(sdkRoot));
+      validators.put(EfxValidator.class.getSimpleName(), () -> new EfxValidator(sdkFolder));
     }
 
     final AnalysisResults results = AnalysisResults.of(runValidators(validators));
     // The banner is built once so its timestamp is identical on the console and in both files: the SDK
     // being analysed on the title line, the analyser's own version and the run time on the subtitle.
-    final String title = reportTitle(sdkRoot);
+    final String title = reportTitle(sdkFolder);
     final String subtitle = reportSubtitle();
 
     // The console shows the consumable summary (per-section/per-problem counts and actionable items).
@@ -148,8 +150,8 @@ public class SdkAnalyzer {
   }
 
   /** The banner's title line: the SDK being analysed (version from its metadata) and the report name. */
-  private static String reportTitle(final Path sdkRoot) {
-    return "eForms SDK " + sdkVersion(sdkRoot) + "  -  SDK Analyser Report";
+  private static String reportTitle(final Path sdkFolder) {
+    return "eForms SDK " + sdkVersion(sdkFolder) + "  -  SDK Analyser Report";
   }
 
   /** The banner's subtitle line: the analyser's own version and the run time, in UTC. */
@@ -181,9 +183,9 @@ public class SdkAnalyzer {
   }
 
   /** The SDK version from its metadata, or a placeholder when it cannot be read. */
-  private static String sdkVersion(final Path sdkRoot) {
+  private static String sdkVersion(final Path sdkFolder) {
     try {
-      return SdkMetadataParser.loadSdkMetadata(sdkRoot).getVersion();
+      return SdkMetadataParser.loadSdkMetadata(sdkFolder).getVersion();
     } catch (final Exception e) {
       logger.debug("Could not read the SDK version: {}", e.getMessage());
       return "(unknown version)";

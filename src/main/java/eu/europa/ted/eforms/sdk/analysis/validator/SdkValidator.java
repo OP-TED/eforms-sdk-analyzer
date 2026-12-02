@@ -47,10 +47,10 @@ public class SdkValidator implements Validator {
    */
   private ValidationProfile profile;
 
-  public SdkValidator(final Path sdkRoot) {
-    this.source = new SdkLoader(sdkRoot);
-    this.metadataLoader = () -> SdkMetadataParser.loadSdkMetadata(sdkRoot);
-    this.sdkUnit = new SdkUnit().setSdkRoot(sdkRoot);
+  public SdkValidator(final Path sdkFolder) {
+    this.source = new SdkLoader(sdkFolder);
+    this.metadataLoader = () -> SdkMetadataParser.loadSdkMetadata(sdkFolder);
+    this.sdkUnit = new SdkUnit().setSdkFolder(sdkFolder);
   }
 
   public SdkValidator(final SdkContentSource source, final SdkMetadata sdkMetadata) {

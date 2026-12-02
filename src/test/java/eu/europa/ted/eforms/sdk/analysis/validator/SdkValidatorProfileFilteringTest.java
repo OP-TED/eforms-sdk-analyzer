@@ -65,10 +65,10 @@ class SdkValidatorProfileFilteringTest {
    * {@code DocumentTypeFact.schemaLocationExists}. The
    * {@code @source(FILE)}-tagged "Document types use existing schemaLocation"
    * rule still applies — but the underlying check has to handle a null
-   * {@code sdkRoot} gracefully.
+   * {@code sdkFolder} gracefully.
    */
   @Test
-  void fileSourceWithDocumentTypeAndNoSdkRootDoesNotThrow() throws Exception {
+  void fileSourceWithDocumentTypeAndNoSdkFolderDoesNotThrow() throws Exception {
     final SdkValidator validator =
         new SdkValidator(new SingleDocumentTypeFileSource(), new SdkMetadata("1.15.0"));
     // The actual assertion is that validate() returns without throwing NPE.
@@ -107,8 +107,8 @@ class SdkValidatorProfileFilteringTest {
 
   /**
    * A FILE-source stub that supplies one {@link DocumentType} but exposes no
-   * SDK root (constructed via the source-based {@code SdkValidator} ctor, so
-   * {@code SdkUnit.sdkRoot} stays null). Reproduces the scenario where the
+   * SDK folder (constructed via the source-based {@code SdkValidator} ctor, so
+   * {@code SdkUnit.sdkFolder} stays null). Reproduces the scenario where the
    * {@code Document types use existing schemaLocation} rule fires under the
    * applicability filter and reaches {@code schemaLocationExists(null)}.
    */
