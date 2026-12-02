@@ -28,7 +28,7 @@ import eu.europa.ted.eforms.sdk.analysis.vo.SdkMetadata;
 import eu.europa.ted.eforms.sdk.analysis.vo.ValidationResult;
 
 public class SdkUnit implements RuleUnit {
-  private Path sdkRoot;
+  private Path sdkFolder;
 
   private DataStore<CodelistFact> codelists;
   private DataStore<CodelistsIndexFact> codelistsIndex;
@@ -108,12 +108,12 @@ public class SdkUnit implements RuleUnit {
     // Default constructor
   }
 
-  public Path getSdkRoot() {
-    return sdkRoot;
+  public Path getSdkFolder() {
+    return sdkFolder;
   }
 
-  public SdkUnit setSdkRoot(Path sdkRoot) {
-    this.sdkRoot = sdkRoot;
+  public SdkUnit setSdkFolder(Path sdkFolder) {
+    this.sdkFolder = sdkFolder;
     return this;
   }
 

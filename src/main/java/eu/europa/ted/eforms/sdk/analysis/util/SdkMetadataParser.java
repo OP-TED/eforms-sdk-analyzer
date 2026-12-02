@@ -18,8 +18,8 @@ public class SdkMetadataParser {
 
   private SdkMetadataParser() {}
 
-  public static SdkMetadata loadSdkMetadata(final Path sdkRoot) throws IOException {
-    return loadSdkMetadataFromPomFile(sdkRoot.resolve("pom.xml"));
+  public static SdkMetadata loadSdkMetadata(final Path sdkFolder) throws IOException {
+    return loadSdkMetadataFromPomFile(sdkFolder.resolve("pom.xml"));
   }
 
   private static SdkMetadata loadSdkMetadataFromPomFile(Path pomFilePath) throws IOException {

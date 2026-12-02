@@ -17,17 +17,17 @@ public class DocumentTypeFact implements SdkComponentFact<String> {
     return this.documentType.getSchemaLocation();
   }
 
-  public boolean schemaLocationExists(final Path sdkRoot) {
+  public boolean schemaLocationExists(final Path sdkFolder) {
     // The "Document types use existing schemaLocation" rule that calls this is
     // tagged @source(FILE) so it is skipped under SourceKind.DATABASE. It can,
     // however, still fire under a custom FILE source that does not back its
     // content with a real path (e.g. an in-memory or archive-backed reader),
-    // in which case sdkRoot on SdkUnit is null. Treat that as "not verifiable
+    // in which case sdkFolder on SdkUnit is null. Treat that as "not verifiable
     // here" rather than NPE; the rule is effectively not applicable.
-    if (sdkRoot == null) {
+    if (sdkFolder == null) {
       return true;
     }
-    return Files.exists(Path.of(sdkRoot.toString(), this.documentType.getSchemaLocation()));
+    return Files.exists(Path.of(sdkFolder.toString(), this.documentType.getSchemaLocation()));
   }
 
   @Override

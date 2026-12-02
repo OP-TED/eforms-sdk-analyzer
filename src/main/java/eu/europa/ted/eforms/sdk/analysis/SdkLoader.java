@@ -63,15 +63,15 @@ public class SdkLoader implements SdkContentSource {
   public static final Path SCHEMATRONS_DYNAMIC = Path.of("schematrons", "dynamic");
   public static final Path SCHEMATRONS_STATIC = Path.of("schematrons", "static");
   
-  private final Path sdkRoot;
+  private final Path sdkFolder;
   private final ObjectMapper objectMapper;
 
-  public SdkLoader(Path sdkRoot) {
-    Validate.notNull(sdkRoot, "Undefined SDK root folder");
-    Validate.isTrue(Files.isDirectory(sdkRoot),
-        MessageFormat.format("SDK root [{0}] does not exist or is not a folder", sdkRoot));
+  public SdkLoader(Path sdkFolder) {
+    Validate.notNull(sdkFolder, "Undefined SDK folder");
+    Validate.isTrue(Files.isDirectory(sdkFolder),
+        MessageFormat.format("SDK folder [{0}] does not exist or is not a folder", sdkFolder));
 
-    this.sdkRoot = sdkRoot;
+    this.sdkFolder = sdkFolder;
 
     objectMapper = createObjectMapper();
   }
@@ -135,14 +135,14 @@ public class SdkLoader implements SdkContentSource {
   public EFormsTrackableEntity getFieldsAndNodesMetadata() throws IOException {
     // Load fields.json but keep only the metadata, not the fields and nodes
     EFormsTrackableEntity metadata = loadJsonFile(FieldsAndNodes.class,
-        Path.of(sdkRoot.toString(), SdkResource.FIELDS_JSON.getPath().toString()));
+        Path.of(sdkFolder.toString(), SdkResource.FIELDS_JSON.getPath().toString()));
 
     return metadata;
   }
 
   public FieldsAndNodes getFieldsAndNodes() throws IOException {
     FieldsAndNodes fieldsAndNodes = loadJsonFile(FieldsAndNodes.class,
-        Path.of(sdkRoot.toString(), SdkResource.FIELDS_JSON.getPath().toString()));
+        Path.of(sdkFolder.toString(), SdkResource.FIELDS_JSON.getPath().toString()));
 
     fieldsAndNodes.getNodes().forEach((XmlStructureNode node) -> {
       if (StringUtils.isNotEmpty(node.getParentId())) {
@@ -167,7 +167,8 @@ public class SdkLoader implements SdkContentSource {
     for (NoticeSubTypeForIndex noticeSubType : noticeTypesForIndex.getNoticeSubTypes()) {
       try {
         result.add(
-            new NoticeType(noticeSubType, getNoticeTypeSdk(noticeSubType.getSubTypeId(), sdkRoot)));
+            new NoticeType(noticeSubType,
+                getNoticeTypeSdk(noticeSubType.getSubTypeId(), sdkFolder)));
       } catch (final FileNotFoundException e) {
         // An indexed subtype has no definition file: load the rest and let the rule
         // "All expected notice subtypes are present" report the missing definition, rather
@@ -182,17 +183,17 @@ public class SdkLoader implements SdkContentSource {
 
   public NoticeTypesForIndex getNoticeTypesForIndex() throws IOException {
     return loadJsonFile(NoticeTypesForIndex.class,
-        Path.of(sdkRoot.toString(), SdkResource.NOTICE_TYPES_JSON.getPath().toString()));
+        Path.of(sdkFolder.toString(), SdkResource.NOTICE_TYPES_JSON.getPath().toString()));
   }
 
-  public NoticeTypeSdk getNoticeTypeSdk(String noticeId, Path sdkRoot) throws IOException {
-    return loadJsonFile(NoticeTypeSdk.class, Path.of(sdkRoot.toString(),
+  public NoticeTypeSdk getNoticeTypeSdk(String noticeId, Path sdkFolder) throws IOException {
+    return loadJsonFile(NoticeTypeSdk.class, Path.of(sdkFolder.toString(),
         SdkResource.NOTICE_TYPES.getPath().toString(), MessageFormat.format("{0}.json", noticeId)));
   }
 
   public TranslationsIndex getTranslationsIndex() throws IOException {
     return loadJsonFile(TranslationsIndex.class,
-        Path.of(sdkRoot.toString(), SdkResource.TRANSLATIONS_JSON.getPath().toString()));
+        Path.of(sdkFolder.toString(), SdkResource.TRANSLATIONS_JSON.getPath().toString()));
   }
 
   public Set<Label> getLabels()
@@ -204,7 +205,7 @@ public class SdkLoader implements SdkContentSource {
     TranslationsIndex translationsIndex = getTranslationsIndex();
 
     for (LanguageFileInfo info : translationsIndex.getFiles()) {
-      Path path = Path.of(sdkRoot.toString(),
+      Path path = Path.of(sdkFolder.toString(),
           SdkResource.TRANSLATIONS.getPath().toString(),
           info.getFilename());
       if (!Files.isDirectory(path)) {
@@ -225,7 +226,7 @@ public class SdkLoader implements SdkContentSource {
 
   public TedefoViewTemplatesIndex getViewTemplatesIndex() throws IOException {
     return loadJsonFile(TedefoViewTemplatesIndex.class,
-        Path.of(sdkRoot.toString(), SdkResource.VIEW_TEMPLATES_JSON.getPath().toString()));
+        Path.of(sdkFolder.toString(), SdkResource.VIEW_TEMPLATES_JSON.getPath().toString()));
   }
 
   public Set<TedefoViewTemplateIndex> getViewTemplates() throws IOException {
@@ -246,7 +247,7 @@ public class SdkLoader implements SdkContentSource {
     };
 
     try (DirectoryStream<Path> dirStream = Files.newDirectoryStream(
-        Path.of(sdkRoot.toString(), SdkResource.CODELISTS.getPath().toString()), filter)) {
+        Path.of(sdkFolder.toString(), SdkResource.CODELISTS.getPath().toString()), filter)) {
 
       for (Path path : dirStream) {
         if (!Files.isDirectory(path)) {
@@ -294,7 +295,7 @@ public class SdkLoader implements SdkContentSource {
 
   public CodelistsIndex getCodelistsIndex() throws IOException {
     return loadJsonFile(CodelistsIndex.class,
-        Path.of(sdkRoot.toString(), SdkResource.CODELISTS_JSON.getPath().toString()));
+        Path.of(sdkFolder.toString(), SdkResource.CODELISTS_JSON.getPath().toString()));
   }
 
   public Set<XmlNotice> getXmlNotices()
@@ -302,7 +303,7 @@ public class SdkLoader implements SdkContentSource {
     final Set<XmlNotice> result = new HashSet<>();
 
     try (DirectoryStream<Path> dirStream =
-        Files.newDirectoryStream(Path.of(sdkRoot.toString(), EXAMPLE_NOTICES.toString()))) {
+        Files.newDirectoryStream(Path.of(sdkFolder.toString(), EXAMPLE_NOTICES.toString()))) {
 
       for (Path path : dirStream) {
         if (!Files.isDirectory(path)) {
@@ -321,7 +322,7 @@ public class SdkLoader implements SdkContentSource {
     final Set<SvrlReport> result = new HashSet<>();
 
     try (DirectoryStream<Path> dirStream =
-        Files.newDirectoryStream(Path.of(sdkRoot.toString(), EXAMPLE_REPORTS.toString()))) {
+        Files.newDirectoryStream(Path.of(sdkFolder.toString(), EXAMPLE_REPORTS.toString()))) {
 
       for (Path path : dirStream) {
         if (!Files.isDirectory(path)) {
@@ -339,7 +340,7 @@ public class SdkLoader implements SdkContentSource {
     XmlSchemaCollection schemaCol = new XmlSchemaCollection();
 
     try (DirectoryStream<Path> dirStream = Files.newDirectoryStream(
-        Path.of(sdkRoot.toString(), SdkResource.SCHEMAS_MAINDOC.getPath().toString()))) {
+        Path.of(sdkFolder.toString(), SdkResource.SCHEMAS_MAINDOC.getPath().toString()))) {
 
       for (Path path : dirStream) {
         if (!Files.isDirectory(path)) {
@@ -355,8 +356,8 @@ public class SdkLoader implements SdkContentSource {
     String startFile = "complete-validation.sch";
 
     return List.of(
-        sdkRoot.resolve(SCHEMATRONS_DYNAMIC).resolve(startFile),
-        sdkRoot.resolve(SCHEMATRONS_STATIC).resolve(startFile));
+        sdkFolder.resolve(SCHEMATRONS_DYNAMIC).resolve(startFile),
+        sdkFolder.resolve(SCHEMATRONS_STATIC).resolve(startFile));
   }
 
   public Set<SchematronFile> getSchematronFiles() {

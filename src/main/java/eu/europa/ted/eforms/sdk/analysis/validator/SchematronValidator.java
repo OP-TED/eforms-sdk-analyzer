@@ -55,13 +55,13 @@ public class SchematronValidator implements Validator {
   // summary groups Schematron failures by category instead of by their per-file, line-specific text.
   private final List<Finding> findings = new ArrayList<>();
 
-  public SchematronValidator(Path sdkRoot) throws IOException {
-    Validate.notNull(sdkRoot, "Undefined SDK root path");
-    if (!Files.isDirectory(sdkRoot)) {
-      throw new FileNotFoundException(sdkRoot.toString());
+  public SchematronValidator(Path sdkFolder) throws IOException {
+    Validate.notNull(sdkFolder, "Undefined SDK folder");
+    if (!Files.isDirectory(sdkFolder)) {
+      throw new FileNotFoundException(sdkFolder.toString());
     }
 
-    this.sdkLoader = new SdkLoader(Path.of(sdkRoot.toString()));
+    this.sdkLoader = new SdkLoader(Path.of(sdkFolder.toString()));
 
     this.results = new HashSet<>();
   }

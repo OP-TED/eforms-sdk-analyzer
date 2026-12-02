@@ -54,9 +54,9 @@ public class SchematronBenchmark {
   // The Schematron rules of each notice subtype are grouped in a phase named with this prefix
   private static final String PHASE_PREFIX = "eforms-";
 
-  // Path to the root of the eForms SDK, overriden with the path given on the command line
+  // Folder of the eForms SDK, overridden with the path given on the command line
   @Param("../eforms-sdk")
-  public String sdkRootPath;
+  public String sdkFolder;
 
   // Filenames of XML notices included as resources in this project
   @Param({"16.xml", "29.xml"})
@@ -64,17 +64,17 @@ public class SchematronBenchmark {
 
   private SchematronResourcePure phSchematron;
 
-  public static int run(final Path sdkRoot) throws Exception {
-    logger.warn("Benchmarking Schematron rules from SDK under folder [{}]", sdkRoot);
+  public static int run(final Path sdkFolder) throws Exception {
+    logger.warn("Benchmarking Schematron rules from SDK under folder [{}]", sdkFolder);
 
-    Validate.notNull(sdkRoot, "Undefined SDK root path");
-    if (!Files.isDirectory(sdkRoot)) {
-      throw new FileNotFoundException(sdkRoot.toString());
+    Validate.notNull(sdkFolder, "Undefined SDK folder");
+    if (!Files.isDirectory(sdkFolder)) {
+      throw new FileNotFoundException(sdkFolder.toString());
     }
 
     Options opt = new OptionsBuilder()
                 .include(SchematronBenchmark.class.getSimpleName())
-                .param("sdkRootPath", sdkRoot.toString())
+                .param("sdkFolder", sdkFolder.toString())
                 .resultFormat(ResultFormatType.JSON)
                 // Stop with an error when a benchmark fails, instead of leaving it out of the results
                 .shouldFailOnError(true)
@@ -87,7 +87,7 @@ public class SchematronBenchmark {
 
   @Setup
   public void setup() throws IOException, XPathExpressionException {
-    SdkLoader sdkLoader = new SdkLoader(Path.of(sdkRootPath));
+    SdkLoader sdkLoader = new SdkLoader(Path.of(sdkFolder));
 
     // Use the first set of Schematron rules (dynamic/static)
     // They are mostly identical, so it does not make a difference for the benchmark

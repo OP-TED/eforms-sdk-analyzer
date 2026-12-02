@@ -49,8 +49,8 @@ public class FactsLoader {
     this((Path) null);
   }
 
-  public FactsLoader(final Path sdkRoot) {
-    this(new SdkLoader(sdkRoot));
+  public FactsLoader(final Path sdkFolder) {
+    this(new SdkLoader(sdkFolder));
   }
 
   public FactsLoader(final SdkContentSource source) {

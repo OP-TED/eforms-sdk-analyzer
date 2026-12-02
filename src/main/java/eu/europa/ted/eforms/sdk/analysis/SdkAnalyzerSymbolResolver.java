@@ -42,9 +42,16 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
    */
   private boolean readOnly;
 
-  public SdkAnalyzerSymbolResolver(String sdkVersion, Path sdkRootPath)
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param sdkFolder the folder of the SDK to analyse, which holds its fields, codelists and
+   *        notice-types folders. Unlike the base class, which takes the root SDK folder with one
+   *        folder per SDK version, this resolver reads one SDK from its own folder.
+   * @throws InstantiationException if the SDK cannot be read for this SDK version
+   */
+  public SdkAnalyzerSymbolResolver(String sdkVersion, Path sdkFolder)
       throws InstantiationException {
-    super(sdkVersion, sdkRootPath);
+    super(sdkVersion, sdkFolder);
   }
 
   public boolean isReadOnly() {
@@ -52,26 +59,26 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
   }
 
   @Override
-  protected void loadMapData(final String sdkVersion, final Path sdkRootPath)
+  protected void loadMapData(final String sdkVersion, final Path sdkFolder)
       throws InstantiationException {
     final SdkVersion version = new SdkVersion(sdkVersion);
 
     // Load nodes first (fields depend on nodes for parent wiring)
-    this.nodeById = SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(version, sdkRootPath);
+    this.nodeById = SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(version, sdkFolder);
 
     // Load fields with parent node wiring
     this.fieldById =
-        SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(version, sdkRootPath, this.nodeById);
+        SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(version, sdkFolder, this.nodeById);
 
     this.noticeTypesById =
-        SdkRepositoryFactory.getSdkNoticeTypeRepositoryFromFolder(version, sdkRootPath);
+        SdkRepositoryFactory.getSdkNoticeTypeRepositoryFromFolder(version, sdkFolder);
     this.dataTypeById =
-        SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(version, sdkRootPath);
+        SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(version, sdkFolder);
 
     // Nodes, fields and notice types are fully populated above (eager). The structures that load on
     // demand — node ancestry (cached per node), the cached root node, and codelist contents — are
     // resolved here, so the resolver becomes read-only and safe to share across the EFX worker threads.
-    this.codelistById = prewarm(sdkRootPath, version);
+    this.codelistById = prewarm(sdkFolder, version);
   }
 
   /**
@@ -81,7 +88,7 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
    * plain {@link HashMap} snapshot, whose {@code get()} is a pure read. If the index cannot be read we
    * return the lazy repository and leave {@link #readOnly} {@code false}, keeping the validator serial.
    */
-  private Map<String, SdkCodelist> prewarm(final Path sdkRootPath, final SdkVersion sdkVersion)
+  private Map<String, SdkCodelist> prewarm(final Path sdkFolder, final SdkVersion sdkVersion)
       throws InstantiationException {
     // Node ancestry is cached lazily on each shared node; compute it now so later reads never race.
     this.nodeById.values().forEach(node -> {
@@ -103,8 +110,8 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
     }
 
     final SdkCodelistRepository codelists =
-        SdkRepositoryFactory.getSdkCodelistRepositoryFromFolder(sdkVersion, sdkRootPath);
-    final Set<String> codelistIds = readCodelistIds(sdkRootPath);
+        SdkRepositoryFactory.getSdkCodelistRepositoryFromFolder(sdkVersion, sdkFolder);
+    final Set<String> codelistIds = readCodelistIds(sdkFolder);
     if (codelistIds.isEmpty()) {
       logger.warn("Could not enumerate codelist ids; EFX validation will run single-threaded");
       return codelists; // lazy fallback; readOnly stays false
@@ -123,9 +130,9 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
   }
 
   /** The ids of every codelist, read from {@code codelists.json}; empty if it cannot be read. */
-  private static Set<String> readCodelistIds(final Path sdkRootPath) {
+  private static Set<String> readCodelistIds(final Path sdkFolder) {
     final Path indexPath =
-        Path.of(sdkRootPath.toString(), SdkResource.CODELISTS_JSON.getPath().toString());
+        Path.of(sdkFolder.toString(), SdkResource.CODELISTS_JSON.getPath().toString());
     if (!Files.isReadable(indexPath)) {
       return Set.of();
     }

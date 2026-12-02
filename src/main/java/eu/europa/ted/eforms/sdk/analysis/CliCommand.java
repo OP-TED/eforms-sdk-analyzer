@@ -23,8 +23,8 @@ class CliCommand implements Callable<Integer> {
 
   String filePrefix;
 
-  @Parameters(index = "0", description = "SDK resources root folder.")
-  private Path sdkRoot;
+  @Parameters(index = "0", description = "Folder of the SDK to analyse.")
+  private Path sdkFolder;
 
   @Option(names = {"--skip-efx"},
       description = "Skip the EFX expression validation of view templates. It is the slowest"
@@ -35,14 +35,14 @@ class CliCommand implements Callable<Integer> {
   @Override
   public Integer call() throws Exception {
     new LoggingConfigurator().configure();
-    return SdkAnalyzer.analyze(this.sdkRoot, this.skipEfx);
+    return SdkAnalyzer.analyze(this.sdkFolder, this.skipEfx);
   }
 
   @Command(name = "benchmark", mixinStandardHelpOptions = true,
       description = "Run benchmark of Schematron rules")
   public int runBenchmark() throws Exception {
     new LoggingConfigurator().configure();
-    return SchematronBenchmark.run(this.sdkRoot);
+    return SchematronBenchmark.run(this.sdkFolder);
   }
 
   /**
