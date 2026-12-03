@@ -23,8 +23,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import eu.europa.ted.eforms.sdk.SdkConstants.SdkResource;
 import eu.europa.ted.eforms.sdk.analysis.domain.EFormsTrackableEntity;
 import eu.europa.ted.eforms.sdk.analysis.domain.SvrlReport;
@@ -79,22 +80,14 @@ public class SdkLoader implements SdkContentSource {
   private ObjectMapper createObjectMapper() {
     logger.debug("Initialising object mapper");
 
-    final ObjectMapper om = new ObjectMapper();
-
-    om.findAndRegisterModules();
-
-    om.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-
-    // https://fasterxml.github.io/jackson-annotations/javadoc/2.7/com/fasterxml/jackson/annotation/JsonInclude.Include.html
-
-    // Value that indicates that only properties with non-null values are to be included.
-    om.setSerializationInclusion(Include.NON_NULL);
-
-    // Value that indicates that only properties with null value, or what is considered empty, are
-    // not to be included.
-    om.setSerializationInclusion(Include.NON_EMPTY);
-
-    return om;
+    // The SDK files are read into the domain classes with the defaults of Jackson 2. Jackson 3
+    // changed several of them; in particular it no longer fills a collection through its getter
+    // (USE_GETTERS_AS_SETTERS), which the domain classes rely on. Jackson 3 finds java.time itself.
+    // Only properties with a value that is neither null nor empty are included.
+    return JsonMapper.builderWithJackson2Defaults()
+        .findAndAddModules()
+        .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(Include.NON_EMPTY))
+        .build();
   }
 
   private <T> T loadJsonFile(Class<T> clazz, Path jsonFilePath) throws IOException {
@@ -106,7 +99,14 @@ public class SdkLoader implements SdkContentSource {
 
     logger.debug("Getting data from JSON file [{}]", jsonFilePath);
 
-    final T result = objectMapper.readValue(jsonFilePath.toFile(), clazz);
+    final T result;
+    try {
+      result = objectMapper.readValue(jsonFilePath.toFile(), clazz);
+    } catch (final JacksonException e) {
+      // Jackson 3 reports a reading failure with an unchecked exception; report it as before.
+      throw new IOException(
+          MessageFormat.format("Cannot read JSON file [{0}]: {1}", jsonFilePath, e.getMessage()), e);
+    }
     Validate.notNull(result,
         MessageFormat.format("No data was loaded from JSON file [{0}]", jsonFilePath));
 
