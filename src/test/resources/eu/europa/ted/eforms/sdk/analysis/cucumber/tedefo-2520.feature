@@ -13,3 +13,8 @@ Feature: Fields and Nodes - Validate EFX-2 expressions
     Given A "efx-2" folder with "" files
     When I execute EFX "templates" validation
     Then I should get 1 EFX validation errors
+
+  Scenario: An EFX-2 template uses the value of a field that can be withheld in an expression
+    Given A "efx-2" folder with "" files
+    When I execute EFX "templates" validation
+    Then I should get 1 EFX validation warnings

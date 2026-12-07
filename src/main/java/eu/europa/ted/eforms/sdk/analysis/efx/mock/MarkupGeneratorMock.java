@@ -15,6 +15,7 @@ import eu.europa.ted.efx.model.expressions.TypedExpression;
 import eu.europa.ted.efx.model.expressions.scalar.NumericExpression;
 import eu.europa.ted.efx.model.expressions.scalar.StringExpression;
 import eu.europa.ted.efx.model.templates.Conditional;
+import eu.europa.ted.efx.model.templates.FieldPrivacy;
 import eu.europa.ted.efx.model.templates.FragmentOutline;
 import eu.europa.ted.efx.model.templates.HeaderPart;
 import eu.europa.ted.efx.model.templates.Markup;
@@ -231,6 +232,26 @@ public class MarkupGeneratorMock implements MarkupGenerator {
   public Markup getEfxDataTypeEquivalent(Class<? extends EfxDataType> type) {
     // Use toPrimitive() to handle both scalar and sequence types
     return typeFromEfxDataType.getOrDefault(EfxTypeLattice.toPrimitive(type), Markup.empty());
+  }
+
+  /**
+   * The analyser only checks that a template translates: a field that can be withheld is rendered
+   * as its value.
+   */
+  @Override
+  public Markup renderWithholdableField(final Markup value, final FieldPrivacy privacy,
+      final TranslatorContext translatorContext) {
+    return value;
+  }
+
+  /**
+   * The analyser only checks that a template translates: the non-disclosure information of masked
+   * fields is rendered as nothing.
+   */
+  @Override
+  public Markup renderNonDisclosureInformation(final List<FieldPrivacy> privacies,
+      final TranslatorContext translatorContext) {
+    return Markup.empty();
   }
 
   @Override
