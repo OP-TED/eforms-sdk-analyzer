@@ -8,8 +8,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import eu.europa.ted.eforms.sdk.analysis.domain.label.Label;
 import eu.europa.ted.eforms.sdk.analysis.enums.ValidationStatusEnum;
@@ -49,7 +49,7 @@ class JsonReportRendererTest {
     // Both findings have a label subject, so they fall under one section with one error and one warning.
     final JsonNode sections = summary.path("sections");
     assertEquals(1, sections.size());
-    assertEquals("Translations", sections.get(0).path("section").asText());
+    assertEquals("Translations", sections.get(0).path("section").asString());
     assertEquals(1, sections.get(0).path("errors").asInt());
     assertEquals(1, sections.get(0).path("warnings").asInt());
   }
@@ -61,21 +61,21 @@ class JsonReportRendererTest {
 
     // Errors are listed before warnings.
     final JsonNode error = findings.get(0);
-    assertEquals("Translations", error.path("section").asText());
-    assertEquals("error", error.path("severity").asText());
-    assertEquals("Field references an existing label", error.path("rule").asText());
-    assertEquals("Label is referenced but is missing", error.path("problem").asText());
-    assertEquals("label", error.path("subject").path("type").asText());
+    assertEquals("Translations", error.path("section").asString());
+    assertEquals("error", error.path("severity").asString());
+    assertEquals("Field references an existing label", error.path("rule").asString());
+    assertEquals("Label is referenced but is missing", error.path("problem").asString());
+    assertEquals("label", error.path("subject").path("type").asString());
     assertTrue(error.path("subject").hasNonNull("id"), error.toString());
-    assertTrue(error.path("message").asText().contains("does not exist"), error.toString());
+    assertTrue(error.path("message").asString().contains("does not exist"), error.toString());
 
     // The implicated asset (the thing to add/fix) is carried as a typed reference.
     final JsonNode reference = error.path("references").get(0);
-    assertEquals("label", reference.path("type").asText());
-    assertEquals("business-entity|name|UBO", reference.path("id").asText());
+    assertEquals("label", reference.path("type").asString());
+    assertEquals("business-entity|name|UBO", reference.path("id").asString());
 
     final JsonNode warning = findings.get(1);
-    assertEquals("warning", warning.path("severity").asText());
+    assertEquals("warning", warning.path("severity").asString());
     // An intrinsic finding (no implicated asset) still has the field, as an empty array.
     assertTrue(warning.path("references").isArray(), warning.toString());
     assertEquals(0, warning.path("references").size());
