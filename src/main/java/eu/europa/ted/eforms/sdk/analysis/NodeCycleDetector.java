@@ -1,6 +1,5 @@
 package eu.europa.ted.eforms.sdk.analysis;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -10,8 +9,9 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import eu.europa.ted.eforms.sdk.SdkConstants;
 import eu.europa.ted.eforms.sdk.SdkConstants.SdkResource;
@@ -54,14 +54,16 @@ final class NodeCycleDetector {
         Path.of(sdkFolder.toString(), SdkResource.FIELDS_JSON.getPath().toString());
     final Map<String, String> parentById = new HashMap<>();
     try {
-      final JsonNode root = new ObjectMapper().readTree(fieldsJson.toFile());
+      // Read as SdkLoader reads the same file, with the defaults of Jackson 2.
+      final JsonNode root =
+          JsonMapper.builderWithJackson2Defaults().build().readTree(fieldsJson.toFile());
       root.path(SdkConstants.FIELDS_JSON_XML_STRUCTURE_KEY).forEach(node -> {
-        final String id = node.path("id").asText(null);
+        final String id = node.path("id").asString(null);
         if (id != null && !id.isBlank()) {
-          parentById.put(id, node.path("parentId").asText(null));
+          parentById.put(id, node.path("parentId").asString(null));
         }
       });
-    } catch (final IOException e) {
+    } catch (final JacksonException e) {
       logger.debug("Could not read node hierarchy from [{}]: {}", fieldsJson, e.getMessage());
     }
     return parentById;

@@ -1,6 +1,5 @@
 package eu.europa.ted.eforms.sdk.analysis;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -11,8 +10,9 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import eu.europa.ted.eforms.sdk.SdkConstants.SdkResource;
 import eu.europa.ted.eforms.sdk.SdkSymbolResolver;
@@ -137,16 +137,18 @@ public class SdkAnalyzerSymbolResolver extends SdkSymbolResolver {
       return Set.of();
     }
     try {
-      final JsonNode root = new ObjectMapper().readTree(indexPath.toFile());
+      // Read with the defaults of Jackson 2, as the eForms Core Library reads the same file.
+      final JsonNode root =
+          JsonMapper.builderWithJackson2Defaults().build().readTree(indexPath.toFile());
       final Set<String> ids = new HashSet<>();
       root.path("codelists").forEach(entry -> {
-        final String id = entry.path("id").asText(null);
+        final String id = entry.path("id").asString(null);
         if (id != null && !id.isBlank()) {
           ids.add(id);
         }
       });
       return ids;
-    } catch (final IOException e) {
+    } catch (final JacksonException e) {
       logger.warn("Failed to read codelist ids from [{}]: {}", indexPath, e.getMessage());
       return Set.of();
     }
