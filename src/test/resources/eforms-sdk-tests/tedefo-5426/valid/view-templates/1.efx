@@ -1,0 +1,5 @@
+// View 1
+// BT-03-notice can be withheld: a line may test it or count it, as a field that is withheld is
+// still there.
+WITH ND-Root WHEN BT-03-notice is present DISPLAY Form given OTHERWISE DISPLAY No form; // Form check
+WITH ND-Root DISPLAY ${count(BT-03-notice)}; // Form count

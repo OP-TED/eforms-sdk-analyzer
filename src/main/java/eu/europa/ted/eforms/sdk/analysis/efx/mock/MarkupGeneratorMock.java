@@ -113,6 +113,26 @@ public class MarkupGeneratorMock implements MarkupGenerator {
   }
 
   @Override
+  public Markup renderWithholdableField(Markup value, FieldPrivacy privacy,
+      TranslatorContext translatorContext) {
+    return new Markup(String.format(
+        "withholdable(%s, wasWithheld: %s, isWithheld: %s, isMasked: %s, isDisclosed: %s, "
+            + "privacyCode: %s, publicationDate: %s, justificationCode: %s, "
+            + "justificationDescription: %s)",
+        value.script, privacy.wasWithheld().getScript(), privacy.isWithheld().getScript(),
+        privacy.isMasked().getScript(), privacy.isDisclosed().getScript(),
+        privacy.privacyCode().getScript(), privacy.publicationDate().getScript(),
+        privacy.justificationCode().getScript(), privacy.justificationDescription().getScript()));
+  }
+
+  @Override
+  public Markup renderNonDisclosureInformation(List<FieldPrivacy> privacies,
+      TranslatorContext translatorContext) {
+    return new Markup(String.format("nonDisclosure(%s)", privacies.stream()
+        .map(privacy -> privacy.privacyCode().getScript()).collect(Collectors.joining(", "))));
+  }
+
+  @Override
   public String escapeSpecialCharacters(String text) {
     if (text == null) {
       return null;
@@ -232,26 +252,6 @@ public class MarkupGeneratorMock implements MarkupGenerator {
   public Markup getEfxDataTypeEquivalent(Class<? extends EfxDataType> type) {
     // Use toPrimitive() to handle both scalar and sequence types
     return typeFromEfxDataType.getOrDefault(EfxTypeLattice.toPrimitive(type), Markup.empty());
-  }
-
-  /**
-   * The analyser only checks that a template translates: a field that can be withheld is rendered
-   * as its value.
-   */
-  @Override
-  public Markup renderWithholdableField(final Markup value, final FieldPrivacy privacy,
-      final TranslatorContext translatorContext) {
-    return value;
-  }
-
-  /**
-   * The analyser only checks that a template translates: the non-disclosure information of masked
-   * fields is rendered as nothing.
-   */
-  @Override
-  public Markup renderNonDisclosureInformation(final List<FieldPrivacy> privacies,
-      final TranslatorContext translatorContext) {
-    return Markup.empty();
   }
 
   @Override

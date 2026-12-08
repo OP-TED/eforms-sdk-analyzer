@@ -11,11 +11,5 @@
     "description" : "Default",
     "_noticeSubtypeIds" : [ "1" ],
     "_label" : "view|name|1"
-  }, {
-    "id" : "2",
-    "filename" : "2.efx",
-    "description" : "Uses the value of a field that can be withheld in an expression",
-    "_noticeSubtypeIds" : [ "1" ],
-    "_label" : "view|name|2"
   }]
 }
