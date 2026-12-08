@@ -1,0 +1,4 @@
+// View 1
+// BT-03-notice can be withheld: its value in an expression gives a warning, a WHEN condition does not.
+WITH ND-Root DISPLAY ${concat(BT-03-notice, ' form')}; // Form type
+WITH ND-Root WHEN BT-03-notice == 'x' DISPLAY form; // Form check

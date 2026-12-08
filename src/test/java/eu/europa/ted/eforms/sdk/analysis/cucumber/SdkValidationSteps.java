@@ -268,6 +268,11 @@ public class SdkValidationSteps {
     assertEquals(errorsCount, efxValidator.getErrors().size());
   }
 
+  @Then("^I should get (.*) EFX validation warnings?$")
+  public void i_should_get_efx_validation_warnings(int warningsCount) {
+    assertEquals(warningsCount, efxValidator.getWarnings().size());
+  }
+
   @Then("^I should get (.*) schema validation errors?$")
   public void i_should_get_schema_validation_errors(int errorsCount) {
     assertEquals(errorsCount, schemaValidator.getErrors().size());

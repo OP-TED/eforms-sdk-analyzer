@@ -19,8 +19,10 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.antlr.v4.runtime.BaseErrorListener;
+import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
@@ -35,6 +37,7 @@ import eu.europa.ted.eforms.sdk.analysis.domain.field.Field;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.FieldPrivacy;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.StringProperty;
 import eu.europa.ted.eforms.sdk.analysis.domain.view.index.TedefoViewTemplateIndex;
+import eu.europa.ted.eforms.sdk.analysis.efx.WithholdableFieldListener;
 import eu.europa.ted.eforms.sdk.analysis.efx.mock.MarkupGeneratorMock;
 import eu.europa.ted.eforms.sdk.analysis.enums.ValidationStatusEnum;
 import eu.europa.ted.eforms.sdk.analysis.fact.FieldFact;
@@ -58,6 +61,9 @@ import eu.europa.ted.efx.interfaces.SymbolResolver;
 import eu.europa.ted.efx.interfaces.TranslatorDependencyFactory;
 import eu.europa.ted.efx.interfaces.TranslatorOptions;
 import eu.europa.ted.efx.interfaces.ValidatorGenerator;
+import eu.europa.ted.efx.model.CombinedText;
+import eu.europa.ted.efx.sdk2.FileSystemIncludedFileResolver;
+import eu.europa.ted.efx.sdk2.IncludeProcessor;
 
 /**
  * Validates EFX expressions and templates 
@@ -73,6 +79,9 @@ public class EfxValidator implements Validator {
 
   private final Set<ValidationResult> results;
 
+  /** Whether the SDK is SDK 2, whose view templates are checked for fields that can be withheld. */
+  private final boolean sdk2;
+
   // Findings carry the failure's category (derived from the exception type) as their problem, so the
   // report groups EFX errors by category rather than by their unique per-instance messages.
   private final Queue<Finding> findings = new ConcurrentLinkedQueue<>();
@@ -86,6 +95,7 @@ public class EfxValidator implements Validator {
 
     final SdkMetadata sdkMetadata = SdkMetadataParser.loadSdkMetadata(sdkFolder);
     this.sdkVersion = new SdkVersion(sdkMetadata.getVersion()).toStringWithoutPatch();
+    this.sdk2 = "2".equals(new SdkVersion(sdkMetadata.getVersion()).getMajor());
 
     this.dependencyFactory = new DependencyFactory(sdkFolder);
 
@@ -136,7 +146,13 @@ public class EfxValidator implements Validator {
   }
 
   private void runTemplates(final boolean parallel) throws IOException {
-    forEach(parallel, "templates", sdkLoader.getViewTemplates(), this::validateTemplate);
+    final Set<String> withholdableFields = this.sdk2
+        ? sdkLoader.getFieldsAndNodes().getFields().stream()
+            .filter(field -> field.getPrivacy() != null).map(Field::getId)
+            .collect(Collectors.toSet())
+        : Set.of();
+    forEach(parallel, "templates", sdkLoader.getViewTemplates(),
+        template -> validateTemplate(template, withholdableFields));
   }
 
   private void runExpressions(final boolean parallel) throws IOException {
@@ -144,7 +160,12 @@ public class EfxValidator implements Validator {
         this::validateFieldExpressions);
   }
 
-  private void validateTemplate(final TedefoViewTemplateIndex template) {
+  /**
+   * Translates a view template, and checks one of SDK 2 that translates for fields that can be
+   * withheld.
+   */
+  private void validateTemplate(final TedefoViewTemplateIndex template,
+      final Set<String> withholdableFields) {
     final Path templatePath = Path.of(sdkFolder.toString(),
         SdkResource.VIEW_TEMPLATES.getPath().toString(), template.getFilename());
     logger.debug("Compiling template [{}] using file [{}]", template.getId(), templatePath);
@@ -152,6 +173,38 @@ public class EfxValidator implements Validator {
       EfxTranslator.translateTemplate(dependencyFactory, sdkVersion, templatePath);
     } catch (final Exception e) {
       record(new ViewTemplateFact(template), e);
+      return;
+    }
+    if (this.sdk2) {
+      checkWithholdableFields(template, templatePath, withholdableFields);
+    }
+  }
+
+  /**
+   * Warns about every field that can be withheld whose value a view template that translates uses
+   * where a viewer cannot hide it. A failure of the check is an error of the analyser, reported as
+   * such, not as an error of the template: like any unexpected analyser error, it is an ERROR, so
+   * that it is not missed.
+   */
+  private void checkWithholdableFields(final TedefoViewTemplateIndex template,
+      final Path templatePath, final Set<String> withholdableFields) {
+    final ViewTemplateFact fact = new ViewTemplateFact(template);
+    try {
+      final CombinedText text = new IncludeProcessor(
+          new FileSystemIncludedFileResolver(templatePath.toAbsolutePath().getParent()))
+          .resolve(CharStreams.fromPath(templatePath));
+      for (final WithholdableFieldListener.Warning warning : WithholdableFieldListener.warningsOf(
+          text, text.getLineMap(), withholdableFields)) {
+        record(fact, warning.getMessage(), ValidationStatusEnum.WARNING,
+            "Field that can be withheld used in an expression");
+      }
+    } catch (final Exception e) {
+      logger.error("The check for fields that can be withheld failed on template [{}]",
+          template.getId(), e);
+      record(fact, "The check for fields that can be withheld failed: " + e,
+          ValidationStatusEnum.ERROR,
+          "Unexpected analyzer error in the check for fields that can be withheld: "
+              + e.getClass().getSimpleName());
     }
   }
 
@@ -180,6 +233,17 @@ public class EfxValidator implements Validator {
         new ValidationResult(fact, error.getMessage(), ValidationStatusEnum.ERROR);
     this.results.add(result);
     this.findings.add(new Finding(getClass().getSimpleName(), efxProblem(error), result));
+  }
+
+  /**
+   * Records a result of the check for fields that can be withheld: a warning about a field whose
+   * value a view template uses where a viewer cannot hide it, or the failure of the check.
+   */
+  private void record(final SdkComponentFact<?> fact, final String message,
+      final ValidationStatusEnum status, final String problem) {
+    final ValidationResult result = new ValidationResult(fact, message, status);
+    this.results.add(result);
+    this.findings.add(new Finding(getClass().getSimpleName(), problem, result));
   }
 
   /**
