@@ -18,9 +18,16 @@ import eu.europa.ted.eforms.sdk.analysis.domain.codelist.Codelist;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.BusinessEntity;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.Field;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.XmlStructureNode;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityCompositionProperty;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityHierarchyItem;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityProperty;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdDataType;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdField;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdNode;
 import eu.europa.ted.eforms.sdk.analysis.domain.label.Label;
 import eu.europa.ted.eforms.sdk.analysis.domain.noticetype.DocumentType;
 import eu.europa.ted.eforms.sdk.analysis.domain.noticetype.NoticeType;
+import eu.europa.ted.eforms.sdk.analysis.domain.validation.FwdDependencyEntry;
 import eu.europa.ted.eforms.sdk.analysis.domain.view.index.TedefoViewTemplateIndex;
 import eu.europa.ted.eforms.sdk.analysis.domain.view.index.TedefoViewTemplatesIndex;
 import eu.europa.ted.eforms.sdk.analysis.fact.BusinessEntityFact;
@@ -29,6 +36,13 @@ import eu.europa.ted.eforms.sdk.analysis.fact.CodelistsIndexFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.DocumentTypeFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.FieldFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.FieldsAndNodesMetadataFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdBusinessEntityCompositionPropertyFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdBusinessEntityHierarchyFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdBusinessEntityPropertyFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdDataTypeFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdDependencyFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdFieldFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdNodeFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.LabelFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.NodeFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.NoticeTypeFact;
@@ -96,6 +110,92 @@ public class FactsLoader {
     List<XmlStructureNode> nodes = this.source.getFieldsAndNodes().getNodes();
 
     nodes.forEach((XmlStructureNode node) -> datastore.add(new NodeFact(node)));
+
+    return datastore;
+  }
+
+  public DataStore<FwdFieldFact> loadFwdFields() throws IOException {
+    logger.debug("Creating facts datastore for fields/fwd/fields.json");
+
+    final DataStore<FwdFieldFact> datastore = DataSource.createStore();
+
+    this.source.getFwdFields().getFields()
+        .forEach((FwdField field) -> datastore.add(new FwdFieldFact(field)));
+
+    return datastore;
+  }
+
+  public DataStore<FwdNodeFact> loadFwdNodes() throws IOException {
+    logger.debug("Creating facts datastore for fields/fwd/nodes.json");
+
+    final DataStore<FwdNodeFact> datastore = DataSource.createStore();
+
+    this.source.getFwdNodes().getNodes()
+        .forEach((FwdNode node) -> datastore.add(new FwdNodeFact(node)));
+
+    return datastore;
+  }
+
+  public DataStore<FwdDataTypeFact> loadFwdDataTypes() throws IOException {
+    logger.debug("Creating facts datastore for fields/fwd/data-types.json");
+
+    final DataStore<FwdDataTypeFact> datastore = DataSource.createStore();
+
+    this.source.getFwdDataTypes().getDataTypes()
+        .forEach((FwdDataType dataType) -> datastore.add(new FwdDataTypeFact(dataType)));
+
+    return datastore;
+  }
+
+  public DataStore<FwdBusinessEntityHierarchyFact> loadFwdBusinessEntityHierarchy()
+      throws IOException {
+    logger.debug("Creating facts datastore for fields/fwd/business-entity-hierarchy.json");
+
+    final DataStore<FwdBusinessEntityHierarchyFact> datastore = DataSource.createStore();
+
+    this.source.getFwdBusinessEntityHierarchy().getHierarchy()
+        .forEach((FwdBusinessEntityHierarchyItem entity) -> datastore
+            .add(new FwdBusinessEntityHierarchyFact(entity)));
+
+    return datastore;
+  }
+
+  public DataStore<FwdBusinessEntityPropertyFact> loadFwdBusinessEntityProperties()
+      throws IOException {
+    logger.debug("Creating facts datastore for fields/fwd/business-entity-properties.json");
+
+    final DataStore<FwdBusinessEntityPropertyFact> datastore = DataSource.createStore();
+
+    this.source.getFwdBusinessEntityProperties().getProperties()
+        .forEach((FwdBusinessEntityProperty property) -> datastore
+            .add(new FwdBusinessEntityPropertyFact(property)));
+
+    return datastore;
+  }
+
+  public DataStore<FwdBusinessEntityCompositionPropertyFact> loadFwdBusinessEntityComposition()
+      throws IOException {
+    logger.debug("Creating facts datastore for fields/fwd/business-entity-composition.json");
+
+    final DataStore<FwdBusinessEntityCompositionPropertyFact> datastore = DataSource.createStore();
+
+    this.source.getFwdBusinessEntityComposition().flatten()
+        .forEach((FwdBusinessEntityCompositionProperty property) -> datastore
+            .add(new FwdBusinessEntityCompositionPropertyFact(property)));
+
+    return datastore;
+  }
+
+  public DataStore<FwdDependencyFact> loadFwdDependencies() throws IOException {
+    logger.debug("Creating facts datastore for validation/dependencies.json");
+
+    final DataStore<FwdDependencyFact> datastore = DataSource.createStore();
+    final var dependencies = this.source.getFwdDependencies();
+
+    dependencies.getFields()
+        .forEach((FwdDependencyEntry entry) -> datastore.add(new FwdDependencyFact(entry)));
+    dependencies.getNodes()
+        .forEach((FwdDependencyEntry entry) -> datastore.add(new FwdDependencyFact(entry)));
 
     return datastore;
   }

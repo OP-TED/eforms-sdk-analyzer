@@ -14,6 +14,13 @@ import eu.europa.ted.eforms.sdk.analysis.fact.CodelistsIndexFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.DocumentTypeFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.FieldFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.FieldsAndNodesMetadataFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdBusinessEntityCompositionPropertyFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdBusinessEntityHierarchyFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdBusinessEntityPropertyFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdDataTypeFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdDependencyFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdFieldFact;
+import eu.europa.ted.eforms.sdk.analysis.fact.FwdNodeFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.LabelFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.NodeFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.NoticeTypeFact;
@@ -45,6 +52,16 @@ public class SdkUnit implements RuleUnit {
   private DataStore<ViewTemplateFact> viewTemplates;
   private DataStore<SvrlReportFact> svrlReports;
   private DataStore<SchematronFileFact> schematrons;
+
+  // TEDEFO-5457: SDK 2 "fwd" metadata, loaded separately from fields/fields.json's fields/nodes
+  // above. Empty for SDK 1 (and for an SDK 2 export with no fields/fwd folder).
+  private DataStore<FwdFieldFact> fwdFields;
+  private DataStore<FwdNodeFact> fwdNodes;
+  private DataStore<FwdDataTypeFact> fwdDataTypes;
+  private DataStore<FwdBusinessEntityHierarchyFact> fwdBusinessEntityHierarchy;
+  private DataStore<FwdBusinessEntityPropertyFact> fwdBusinessEntityProperties;
+  private DataStore<FwdBusinessEntityCompositionPropertyFact> fwdBusinessEntityComposition;
+  private DataStore<FwdDependencyFact> fwdDependencies;
 
   private SdkMetadata sdkMetadata;
 
@@ -249,6 +266,72 @@ public class SdkUnit implements RuleUnit {
 
   public SdkUnit setSchematrons(DataStore<SchematronFileFact> schematrons) {
     this.schematrons = schematrons;
+    return this;
+  }
+
+  public DataStore<FwdFieldFact> getFwdFields() {
+    return fwdFields;
+  }
+
+  public SdkUnit setFwdFields(DataStore<FwdFieldFact> fwdFields) {
+    this.fwdFields = fwdFields;
+    return this;
+  }
+
+  public DataStore<FwdNodeFact> getFwdNodes() {
+    return fwdNodes;
+  }
+
+  public SdkUnit setFwdNodes(DataStore<FwdNodeFact> fwdNodes) {
+    this.fwdNodes = fwdNodes;
+    return this;
+  }
+
+  public DataStore<FwdDataTypeFact> getFwdDataTypes() {
+    return fwdDataTypes;
+  }
+
+  public SdkUnit setFwdDataTypes(DataStore<FwdDataTypeFact> fwdDataTypes) {
+    this.fwdDataTypes = fwdDataTypes;
+    return this;
+  }
+
+  public DataStore<FwdBusinessEntityHierarchyFact> getFwdBusinessEntityHierarchy() {
+    return fwdBusinessEntityHierarchy;
+  }
+
+  public SdkUnit setFwdBusinessEntityHierarchy(
+      DataStore<FwdBusinessEntityHierarchyFact> fwdBusinessEntityHierarchy) {
+    this.fwdBusinessEntityHierarchy = fwdBusinessEntityHierarchy;
+    return this;
+  }
+
+  public DataStore<FwdBusinessEntityPropertyFact> getFwdBusinessEntityProperties() {
+    return fwdBusinessEntityProperties;
+  }
+
+  public SdkUnit setFwdBusinessEntityProperties(
+      DataStore<FwdBusinessEntityPropertyFact> fwdBusinessEntityProperties) {
+    this.fwdBusinessEntityProperties = fwdBusinessEntityProperties;
+    return this;
+  }
+
+  public DataStore<FwdBusinessEntityCompositionPropertyFact> getFwdBusinessEntityComposition() {
+    return fwdBusinessEntityComposition;
+  }
+
+  public SdkUnit setFwdBusinessEntityComposition(
+      DataStore<FwdBusinessEntityCompositionPropertyFact> fwdBusinessEntityComposition) {
+    this.fwdBusinessEntityComposition = fwdBusinessEntityComposition;
+    return this;
+  }
+
+  public DataStore<FwdDependencyFact> getFwdDependencies() {
+    return fwdDependencies;
+  }
+
+  public SdkUnit setFwdDependencies(DataStore<FwdDependencyFact> fwdDependencies) {
+    this.fwdDependencies = fwdDependencies;
     return this;
   }
 
