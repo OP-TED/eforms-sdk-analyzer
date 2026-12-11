@@ -1,0 +1,6 @@
+{
+  "nodes": [
+    { "id": "ND-Root", "repeatable": false },
+    { "id": "ND-Lot", "parentId": "ND-Root", "repeatable": true }
+  ]
+}
