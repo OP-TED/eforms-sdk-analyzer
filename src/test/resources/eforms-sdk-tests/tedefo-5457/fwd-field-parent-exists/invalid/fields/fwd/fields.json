@@ -1,0 +1,5 @@
+{
+  "fields": [
+    { "id": "BT-1-Lot", "parentNodeId": "ND-Missing", "type": "text" }
+  ]
+}

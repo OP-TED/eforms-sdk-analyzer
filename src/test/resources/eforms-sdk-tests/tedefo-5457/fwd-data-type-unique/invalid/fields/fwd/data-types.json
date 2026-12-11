@@ -1,0 +1,6 @@
+{
+  "dataTypes": [
+    { "type": "text", "valueType": "string" },
+    { "type": "text", "valueType": "string" }
+  ]
+}

@@ -263,7 +263,7 @@ then
 end
 
 rule "The preset value of a listName attribute field is the listName of its element"
-  @sdkMajor(1)
+  @sdkMajor(1, 2)
   @problem("Preset value of a listName attribute field is missing or differs from the listName of its element")
 when
   $element : /fields[ $elementId: id, $expected: effectiveListNames, $expected.size() > 0 ]
@@ -272,12 +272,18 @@ then
   results.add(new ValidationResult($f, "Preset value " + ($f.getPresetValue() == null ? "(missing)" : "'" + $f.getPresetValue() + "'") + " of field " + $f.getId() + " does not match the listName " + $expected + " given by the codelist property of field " + $elementId, ValidationStatusEnum.ERROR, AssetRef.field($elementId)));
 end
 
+// TEDEFO-5457: for SDK 2 this rule runs on /fwdFields (fields/fwd/fields.json), not /fields
+// (fields/fields.json). In SDK 2 fields/fields.json stays in the SDK 1 shape — it carries a
+// presetValue (checked by the rule above, which still runs on it for SDK 2 as well) but not the
+// real calculatedValue; that only exists in fields/fwd/fields.json. Running this rule against
+// /fields reported every "-List" field as missing a calculated value, which was never there to
+// find.
 rule "The calculated value of a listName attribute field computes the listName of its element"
   @sdkMajor(2)
   @problem("Calculated value of a listName attribute field is missing or computes another listName than its element")
 when
-  $element : /fields[ $elementId: id, $expected: effectiveListNames, $expected.size() > 0 ]
-  $attribute : /fields[ $f: this, attributeOf == $elementId, listNameAttributeField == true, calculatedValueMatches($expected) == false ]
+  $element : /fwdFields[ $elementId: id, $expected: effectiveListNames, $expected.size() > 0 ];
+  $attribute : /fwdFields[ $f: this, attributeOf == $elementId, listNameAttributeField == true, calculatedValueMatches($expected) == false ]
 then
   results.add(new ValidationResult($f, "Calculated value " + ($f.getCalculatedValue() == null ? "(missing)" : "'" + $f.getCalculatedValue() + "'") + " of field " + $f.getId() + " does not compute the listName " + $expected + " given by the codelist property of field " + $elementId, ValidationStatusEnum.ERROR, AssetRef.field($elementId)));
 end

@@ -1,0 +1,5 @@
+{
+  "hierarchy": [
+    { "id": "Lot", "name": "Lot", "repeatable": true }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "fields": [],
+  "nodes": [
+    {
+      "id": "ND-Lot",
+      "dependsOn": { "assert": [ { "ruleId": "R-1", "nodes": [ "ND-Lot" ] } ] }
+    }
+  ]
+}
