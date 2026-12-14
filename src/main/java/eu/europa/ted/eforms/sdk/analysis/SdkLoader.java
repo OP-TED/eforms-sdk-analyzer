@@ -40,7 +40,9 @@ import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityCompo
 import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityHierarchy;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityProperties;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdDataTypes;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdField;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdFields;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdNode;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdNodes;
 import eu.europa.ted.eforms.sdk.analysis.domain.label.Label;
 import eu.europa.ted.eforms.sdk.analysis.domain.label.LanguageFileInfo;
@@ -187,14 +189,51 @@ public class SdkLoader implements SdkContentSource {
     return loadJsonFile(clazz, jsonFilePath);
   }
 
+  private FwdNode findFwdNode(String nodeId, List<FwdNode> nodes) {
+    if (nodes == null) {
+      return null;
+    }
+
+    // Tolerate a dangling parent reference, same as findNode(): return null instead of throwing,
+    // so the "parent exists" rule can report it rather than aborting the whole analysis.
+    return nodes.stream()
+        .filter((FwdNode n) -> n.getId().equals(nodeId))
+        .findFirst()
+        .orElse(null);
+  }
+
   public FwdFields getFwdFields() throws IOException {
-    return loadJsonFileOrEmpty(FwdFields.class, Path.of(sdkFolder.toString(),
+    final FwdFields fwdFields = loadJsonFileOrEmpty(FwdFields.class, Path.of(sdkFolder.toString(),
         SdkResource.FIELDS_FWD_FIELDS_JSON.getPath().toString()));
+
+    // TEDEFO-5441: wire each field's parentNode the same way getFieldsAndNodes() wires
+    // Field.parentNode, so rules that need it (e.g. xpath-vs-parent consistency) can be ported to
+    // the fwd facts. fields/fwd/fields.json and fields/fwd/nodes.json are separate files, so this
+    // reads the nodes file too; getFwdNodes() already tolerates a missing fwd folder.
+    final List<FwdNode> fwdNodes = getFwdNodes().getNodes();
+    fwdFields.getFields().forEach((FwdField field) -> {
+      if (StringUtils.isNotEmpty(field.getParentNodeId())) {
+        field.setParentNode(findFwdNode(field.getParentNodeId(), fwdNodes));
+      }
+    });
+
+    return fwdFields;
   }
 
   public FwdNodes getFwdNodes() throws IOException {
-    return loadJsonFileOrEmpty(FwdNodes.class, Path.of(sdkFolder.toString(),
+    final FwdNodes fwdNodes = loadJsonFileOrEmpty(FwdNodes.class, Path.of(sdkFolder.toString(),
         SdkResource.FIELDS_FWD_NODES_JSON.getPath().toString()));
+
+    // TEDEFO-5441: wire each node's parent the same way getFieldsAndNodes() wires
+    // XmlStructureNode.parent, needed for the xpath-vs-parent consistency rule and for an
+    // ancestor/cycle walk over fwd nodes.
+    fwdNodes.getNodes().forEach((FwdNode node) -> {
+      if (StringUtils.isNotEmpty(node.getParentId())) {
+        node.setParent(findFwdNode(node.getParentId(), fwdNodes.getNodes()));
+      }
+    });
+
+    return fwdNodes;
   }
 
   public FwdDataTypes getFwdDataTypes() throws IOException {

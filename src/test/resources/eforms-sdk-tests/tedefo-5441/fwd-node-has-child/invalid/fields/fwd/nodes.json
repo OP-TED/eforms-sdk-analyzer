@@ -1,0 +1,6 @@
+{
+  "nodes": [
+    { "id": "ND-Root" },
+    { "id": "ND-Lot", "parentId": "ND-Root" }
+  ]
+}

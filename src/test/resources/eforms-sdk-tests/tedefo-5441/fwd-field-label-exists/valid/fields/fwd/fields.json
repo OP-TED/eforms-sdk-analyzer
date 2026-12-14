@@ -1,0 +1,10 @@
+{
+  "fields": [
+    {
+      "id": "BT-1-Lot",
+      "parentNodeId": "ND-Root",
+      "type": "text",
+      "forbidden": { "value": false, "message": "field|name|myLabel" }
+    }
+  ]
+}

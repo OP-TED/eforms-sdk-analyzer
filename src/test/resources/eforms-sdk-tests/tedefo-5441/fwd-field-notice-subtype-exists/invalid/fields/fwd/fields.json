@@ -1,0 +1,10 @@
+{
+  "fields": [
+    {
+      "id": "BT-1-Lot",
+      "parentNodeId": "ND-Root",
+      "type": "text",
+      "mandatory": { "value": false, "constraints": [ { "noticeTypes": ["99"], "value": true } ] }
+    }
+  ]
+}

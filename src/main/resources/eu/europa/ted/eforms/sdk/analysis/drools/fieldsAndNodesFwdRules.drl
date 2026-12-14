@@ -130,3 +130,275 @@ when
 then
   results.add(new ValidationResult($d, "References missing node " + $nodeId, ValidationStatusEnum.ERROR, AssetRef.node($nodeId)));
 end
+
+// TEDEFO-5441: ports of fieldsAndNodesRules.drl checks that apply equally to the fwd shape.
+// See the per-rule investigation recorded as a comment on TEDEFO-5441 for which rules were
+// ported, which stayed SDK-1-only, and why.
+
+// --- Business entities (renames: businessEntityId -> identifiedBusinessEntityId,
+// repeatsWithNodeId -> nodeId) ---
+
+rule "All fields are part of an existing business entity in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Field's business entity is missing or unset in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, $businessEntityId: identifiedBusinessEntityId ]
+  not (exists /fwdBusinessEntityHierarchy[ id == $businessEntityId ])
+then
+  results.add(new ValidationResult($f, "identifiedBusinessEntityId is not indicated or does not exist : " + $businessEntityId, ValidationStatusEnum.ERROR, AssetRef.businessEntity($businessEntityId)));
+end
+
+rule "Business entities have a correct label identifier in fields/fwd/business-entity-hierarchy.json"
+  @sdkMajor(2)
+  @problem("Label is referenced but is missing (fields/fwd/business-entity-hierarchy.json)")
+when
+  /fwdBusinessEntityHierarchy[ $b: this, $labelId: labelId ]
+  not (exists /labels[ id == $labelId ])
+then
+  results.add(new ValidationResult($b, "Referenced label " + $labelId + " does not exist", ValidationStatusEnum.ERROR, AssetRef.label($labelId)));
+end
+
+rule "Relationships between business entities and nodes are consistent in fields/fwd/business-entity-hierarchy.json"
+  @sdkMajor(2)
+  @problem("Business entity's node relationship is inconsistent (fields/fwd/business-entity-hierarchy.json)")
+when
+  /fwdBusinessEntityHierarchy[ $b: this, $nodeId: nodeId, nodeId != null ]
+  not (exists /fwdNodes[ id == $nodeId ])
+then
+  results.add(new ValidationResult($b, "Relationship with node " + $nodeId + " is incorrect", ValidationStatusEnum.ERROR, AssetRef.node($nodeId)));
+end
+
+rule "Relationships between business entities and identifier fields are consistent in fields/fwd/business-entity-hierarchy.json"
+  @sdkMajor(2)
+  @problem("Business entity's identifier-field relationship is inconsistent (fields/fwd/business-entity-hierarchy.json)")
+when
+  /fwdBusinessEntityHierarchy[ $b: this, $businessEntityId: id, $fieldId: identifierFieldId, identifierFieldId != null ]
+  not (exists /fwdFields[ id == $fieldId, identifiedBusinessEntityId == $businessEntityId ])
+then
+  results.add(new ValidationResult($b, "Relationship with identifier field " + $fieldId + " is incorrect", ValidationStatusEnum.ERROR, AssetRef.field($fieldId)));
+end
+
+rule "Relationships between business entities and caption fields are consistent in fields/fwd/business-entity-hierarchy.json"
+  @sdkMajor(2)
+  @problem("Business entity's caption-field relationship is inconsistent (fields/fwd/business-entity-hierarchy.json)")
+when
+  /fwdBusinessEntityHierarchy[ $b: this, $businessEntityId: id, $referencedBusinessEntityId: referencedBusinessEntityId, $fieldId: captionFieldId, captionFieldId != null ]
+  not (exists /fwdFields[ id == $fieldId, identifiedBusinessEntityId == $businessEntityId || identifiedBusinessEntityId == $referencedBusinessEntityId ])
+then
+  results.add(new ValidationResult($b, "Relationship with caption field " + $fieldId + " is incorrect", ValidationStatusEnum.ERROR, AssetRef.field($fieldId)));
+end
+
+// --- Codelist / attribute relationships ---
+
+rule "The codelist referenced in the codelist property exists in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Field references a missing codelist (fields/fwd/fields.json)")
+when
+  $codelistId : /fwdFields[ $f: this ]/codelistId
+  not (exists /codelists[ id == $codelistId ])
+then
+  results.add(new ValidationResult($f, "Codelist " + $codelistId + " does not exist", ValidationStatusEnum.ERROR, AssetRef.codelist($codelistId)));
+end
+
+rule "Fields corresponding to XML attributes have the expected information in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Attribute field is missing attributeName or attributeOf in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, isAttribute == true, attributeName == null || attributeOf == null ]
+then
+  results.add(new ValidationResult($f, "Attribute field is missing attributeName or attributeOf properties", ValidationStatusEnum.ERROR));
+end
+
+rule "Relationships between fields for element and attribute are consistent in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Attribute field's relationship with its field is inconsistent in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, $attributeFieldId: id, $elementFieldId: attributeOf, attributeOf != null ]
+  not (exists /fwdFields[ id == $elementFieldId, attributes contains $attributeFieldId ])
+then
+  results.add(new ValidationResult($f, "Relationship with field " + $elementFieldId + " is incorrect", ValidationStatusEnum.ERROR, AssetRef.field($elementFieldId)));
+end
+
+rule "All fields of type code have a codelist property in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Code field has no codelist property in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, type == "code", codelistId == null ]
+then
+  results.add(new ValidationResult($f, "The field is of type code but does not have a 'codelist' property", ValidationStatusEnum.ERROR));
+end
+
+// --- XPath equality / inequality ---
+
+rule "Absolute XPath of field is not equal to the absolute XPath of a node in fields/fwd"
+  @sdkMajor(2)
+  @problem("Field has the same absolute XPath as a node in fields/fwd")
+when
+  /fwdFields[ $f: this, $xpathAbsoluteField: xpathAbsolute ];
+  /fwdNodes[ $nodeId : id, xpathAbsolute == $xpathAbsoluteField ]
+then
+  results.add(new ValidationResult($f, "Absolute XPath is the same as for node " + $nodeId, ValidationStatusEnum.ERROR, AssetRef.node($nodeId)));
+end
+
+rule "Absolute XPath of field is not equal to the absolute XPath of another field in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Field has the same absolute XPath as another field in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, $xpathAbsoluteField: xpathAbsolute, !id.startsWith("OPA-") ];
+  /fwdFields[ $otherFieldId : id, id < $f.id, !id.startsWith("OPA-"), xpathAbsolute == $xpathAbsoluteField ]
+then
+  results.add(new ValidationResult($f, "Absolute XPath is the same as for field " + $otherFieldId, ValidationStatusEnum.ERROR, AssetRef.field($otherFieldId)));
+end
+
+rule "Absolute XPath of node is not equal to the absolute XPath of another node in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @problem("Node has the same absolute XPath as another node in fields/fwd/nodes.json")
+when
+  /fwdNodes[ $n: this, $xpathAbsoluteNode: xpathAbsolute ];
+  /fwdNodes[ $otherNodeId : id, id < $n.id, xpathAbsolute == $xpathAbsoluteNode ]
+then
+  results.add(new ValidationResult($n, "Absolute XPath is the same as for node " + $otherNodeId, ValidationStatusEnum.ERROR, AssetRef.node($otherNodeId)));
+end
+
+rule "Relative XPath of field does not contain an ascending step in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Field's relative XPath contains an ascending step in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, $invalidSteps: invalidXpathRelativeSteps, $invalidSteps != null, $invalidSteps.size() > 0 ]
+then
+  results.add(new ValidationResult($f, "Relative XPath of field contains invalid steps " + $invalidSteps, ValidationStatusEnum.ERROR));
+end
+
+rule "Relative XPath of node does not contain an ascending step in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @problem("Node's relative XPath contains an ascending step in fields/fwd/nodes.json")
+when
+  /fwdNodes[ $n: this, $invalidSteps: invalidXpathRelativeSteps, $invalidSteps != null, $invalidSteps.size() > 0 ]
+then
+  results.add(new ValidationResult($n, "Relative XPath of node contains invalid steps " + $invalidSteps, ValidationStatusEnum.ERROR));
+end
+
+// --- Structure / xpath-vs-parent consistency / cycles (needs the parent wiring added for
+// TEDEFO-5441) ---
+
+rule "Every node has at least one child in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @problem("Node has no child node or field in fields/fwd/nodes.json")
+when
+  /fwdNodes[ $n: this, $nodeId : id ]
+  not (exists /fwdNodes[ parentId == $nodeId ] or /fwdFields[ parentNodeId == $nodeId ])
+then
+  results.add(new ValidationResult($n, "Node has no child node or field", ValidationStatusEnum.ERROR));
+end
+
+rule "There are no loops in the node structure in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @problem("Node is part of its own ancestors (cycle in the node hierarchy) in fields/fwd/nodes.json")
+when
+  $ancestorsId : /fwdNodes[ $n: this, $nodeId : id ]/ancestors/id
+  exists /fwdNodes[ id == $nodeId, id == $ancestorsId ]
+then
+  results.add(new ValidationResult($n, "Node is part of its ancestors (loop in the node hierarchy)", ValidationStatusEnum.ERROR));
+end
+
+rule "The absolute XPath of every node is consistent with its parent and its relative XPath in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @problem("Node's absolute XPath is inconsistent with its parent and relative XPath in fields/fwd/nodes.json")
+when
+  /fwdNodes[ $n: this, $absoluteXpath : xpathAbsolute, parent != null, $parentXpath : parent.xpathAbsolute, $relativeXpath : xpathRelative, $absoluteXpath != "" + $parentXpath + "/" + $relativeXpath ]
+then
+  results.add(new ValidationResult($n, "Absolute XPath is inconsistent with its parent and relative XPath", ValidationStatusEnum.ERROR));
+end
+
+rule "The absolute XPath of every field is consistent with its parent and its relative XPath in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Field's absolute XPath is inconsistent with its parent and relative XPath in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, $absoluteXpath : xpathAbsolute, parent != null, $parentXpath : parent.xpathAbsolute, $relativeXpath : xpathRelative, $absoluteXpath != "" + $parentXpath + "/" + $relativeXpath ]
+then
+  results.add(new ValidationResult($f, "Absolute XPath is inconsistent with its parent and relative XPath", ValidationStatusEnum.ERROR));
+end
+
+// --- XSD sequence order (file-format checks, same @source(FILE) as the SDK1 counterparts) ---
+
+rule "Every field has an XSD sequence order in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @source(FILE)
+  @problem("Field is missing its XSD sequence order in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, xsdSequenceOrder == null ]
+then
+  results.add(new ValidationResult($f, "Field is missing its XSD sequence order.", ValidationStatusEnum.ERROR));
+end
+
+rule "Every non-root node has an XSD sequence order in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @source(FILE)
+  @problem("Node is missing its XSD sequence order in fields/fwd/nodes.json")
+when
+  /fwdNodes[ $n: this, parentId != null, xsdSequenceOrder == null ]
+then
+  results.add(new ValidationResult($n, "Node is missing its XSD sequence order.", ValidationStatusEnum.ERROR));
+end
+
+rule "Every field has XSD sequence order consistent with relative xpath in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @source(FILE)
+  @problem("Field's XSD sequence order is inconsistent with its relative XPath in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, xsdSequenceOrderCount != xpathRelativeElementCount ]
+then
+  results.add(new ValidationResult($f, "Field XSD sequence order is inconsistent with relative XPath.", ValidationStatusEnum.ERROR));
+end
+
+rule "Every non-root node has XSD sequence order consistent with relative xpath in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @source(FILE)
+  @problem("Node's XSD sequence order is inconsistent with its relative XPath in fields/fwd/nodes.json")
+when
+  /fwdNodes[ $n: this, parentId != null, xsdSequenceOrderCount != xpathRelativeElementCount ]
+then
+  results.add(new ValidationResult($n, "Node XSD sequence order is inconsistent with relative XPath.", ValidationStatusEnum.ERROR));
+end
+
+// --- Notice types / labels / duplicate constraints ---
+
+rule "The notice subtype referenced in field constraints exists in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Field constraint references a missing notice subtype (fields/fwd/fields.json)")
+when
+  $noticeType : /fwdFields[ $f: this ]/allNoticeTypes
+  not (exists /noticeTypes[ id == $noticeType ])
+then
+  results.add(new ValidationResult($f, "The referenced notice subtype " + $noticeType + " does not exist", ValidationStatusEnum.ERROR, AssetRef.noticeType($noticeType)));
+end
+
+rule "Field is present in the notice type definitions for which it is mandatory in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Mandatory field is absent from a notice subtype definition (fields/fwd/fields.json)")
+when
+  $noticeTypeId : /fwdFields[ $f: this, $fieldId: id, alwaysMandatoryConstraint != null ]/alwaysMandatoryConstraint.noticeTypes
+  $nt : /noticeTypes[ id == $noticeTypeId ]
+  not (exists /noticeTypes[ id == $noticeTypeId, fieldIds contains $fieldId ])
+then
+  results.add(new ValidationResult($nt, "Mandatory field " + $fieldId + " is absent from the definition of notice subtype " + $noticeTypeId + ".", ValidationStatusEnum.ERROR, AssetRef.field($fieldId)));
+end
+
+rule "The labels referenced in field properties exist in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Label is referenced but is missing (fields/fwd/fields.json)")
+when
+  $labelId : /fwdFields[ $f: this ]/allLabelIds
+  not (exists /labels[ id == $labelId ])
+then
+  results.add(new ValidationResult($f, "Referenced label " + $labelId + " does not exist", ValidationStatusEnum.ERROR, AssetRef.label($labelId)));
+end
+
+rule "Field constraints do not have duplicate notice types identifiers in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Field constraint lists duplicate notice subtypes (fields/fwd/fields.json)")
+when
+  /fwdFields[ $f: this, $duplicateNoticeTypes: duplicateNoticeTypes, $duplicateNoticeTypes.size() > 0 ]
+then
+  results.add(new ValidationResult($f, "At least one constraint has duplicate notice types :" + $duplicateNoticeTypes, ValidationStatusEnum.ERROR));
+end

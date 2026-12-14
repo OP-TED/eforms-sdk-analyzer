@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+<comment>field in English. File generated from metadata database.</comment>
+<entry key="field|name|myLabel">My Label</entry>
+</properties>

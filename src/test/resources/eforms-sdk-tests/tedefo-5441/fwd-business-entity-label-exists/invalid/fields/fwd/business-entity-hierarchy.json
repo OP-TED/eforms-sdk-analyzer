@@ -1,0 +1,5 @@
+{
+  "hierarchy": [
+    { "id": "lot", "name": "Lot", "labelId": "business-entity|name|doesNotExist" }
+  ]
+}

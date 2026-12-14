@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "id": "ND-Root" },
+    {
+      "id": "ND-Lot",
+      "parentId": "ND-Root",
+      "xpathRelative": "cac:ProcurementProjectLot",
+      "xsdSequenceOrder": [ { "cac:ProcurementProjectLot": 42 } ]
+    }
+  ]
+}
