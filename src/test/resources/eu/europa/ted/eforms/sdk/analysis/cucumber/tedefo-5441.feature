@@ -258,3 +258,75 @@ Feature: Fields - SDK 2 fwd checks ported from fieldsAndNodesRules.drl
     And I execute validation
     Then Rule "Relative XPath of node does not contain an ascending step in fields/fwd/nodes.json" should have been fired
     And I should get 1 SDK validation error
+
+  Scenario: Every node has at least one child in fields/fwd/nodes.json - valid
+    Given The following rules
+      | Every node has at least one child in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-has-child" folder with "valid" files
+    When I load all fwd nodes
+    And I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Every node has at least one child in fields/fwd/nodes.json - invalid
+    Given The following rules
+      | Every node has at least one child in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-has-child" folder with "invalid" files
+    When I load all fwd nodes
+    And I load all fwd fields
+    And I execute validation
+    Then Rule "Every node has at least one child in fields/fwd/nodes.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: There are no loops in the node structure in fields/fwd/nodes.json - valid
+    Given The following rules
+      | There are no loops in the node structure in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-no-loop" folder with "valid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: There are no loops in the node structure in fields/fwd/nodes.json - invalid
+    Given The following rules
+      | There are no loops in the node structure in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-no-loop" folder with "invalid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then Rule "There are no loops in the node structure in fields/fwd/nodes.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: The absolute XPath of every node is consistent with its parent and its relative XPath in fields/fwd/nodes.json - valid
+    Given The following rules
+      | The absolute XPath of every node is consistent with its parent and its relative XPath in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-xpath-consistent-with-parent" folder with "valid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: The absolute XPath of every node is consistent with its parent and its relative XPath in fields/fwd/nodes.json - invalid
+    Given The following rules
+      | The absolute XPath of every node is consistent with its parent and its relative XPath in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-xpath-consistent-with-parent" folder with "invalid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then Rule "The absolute XPath of every node is consistent with its parent and its relative XPath in fields/fwd/nodes.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: The absolute XPath of every field is consistent with its parent and its relative XPath in fields/fwd/fields.json - valid
+    Given The following rules
+      | The absolute XPath of every field is consistent with its parent and its relative XPath in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-xpath-consistent-with-parent" folder with "valid" files
+    When I load all fwd fields
+    And I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: The absolute XPath of every field is consistent with its parent and its relative XPath in fields/fwd/fields.json - invalid
+    Given The following rules
+      | The absolute XPath of every field is consistent with its parent and its relative XPath in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-xpath-consistent-with-parent" folder with "invalid" files
+    When I load all fwd fields
+    And I load all fwd nodes
+    And I execute validation
+    Then Rule "The absolute XPath of every field is consistent with its parent and its relative XPath in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
