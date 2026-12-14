@@ -101,3 +101,73 @@ Feature: Fields - SDK 2 fwd checks ported from fieldsAndNodesRules.drl
     And I execute validation
     Then Rule "Relationships between business entities and caption fields are consistent in fields/fwd/business-entity-hierarchy.json" should have been fired
     And I should get 1 SDK validation error
+
+  Scenario: The codelist referenced in the codelist property exists in fields/fwd/fields.json - valid
+    Given The following rules
+      | The codelist referenced in the codelist property exists in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-codelist-exists" folder with "valid" files
+    When I load all fwd fields
+    And I load all codelists
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: The codelist referenced in the codelist property exists in fields/fwd/fields.json - invalid
+    Given The following rules
+      | The codelist referenced in the codelist property exists in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-codelist-exists" folder with "invalid" files
+    When I load all fwd fields
+    And I load all codelists
+    And I execute validation
+    Then Rule "The codelist referenced in the codelist property exists in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Fields corresponding to XML attributes have the expected information in fields/fwd/fields.json - valid
+    Given The following rules
+      | Fields corresponding to XML attributes have the expected information in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-attribute-info" folder with "valid" files
+    When I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Fields corresponding to XML attributes have the expected information in fields/fwd/fields.json - invalid
+    Given The following rules
+      | Fields corresponding to XML attributes have the expected information in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-attribute-info" folder with "invalid" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "Fields corresponding to XML attributes have the expected information in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Relationships between fields for element and attribute are consistent in fields/fwd/fields.json - valid
+    Given The following rules
+      | Relationships between fields for element and attribute are consistent in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-element-attribute-relationship" folder with "valid" files
+    When I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Relationships between fields for element and attribute are consistent in fields/fwd/fields.json - invalid
+    Given The following rules
+      | Relationships between fields for element and attribute are consistent in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-element-attribute-relationship" folder with "invalid" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "Relationships between fields for element and attribute are consistent in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: All fields of type code have a codelist property in fields/fwd/fields.json - valid
+    Given The following rules
+      | All fields of type code have a codelist property in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-code-type-has-codelist" folder with "valid" files
+    When I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: All fields of type code have a codelist property in fields/fwd/fields.json - invalid
+    Given The following rules
+      | All fields of type code have a codelist property in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-code-type-has-codelist" folder with "invalid" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "All fields of type code have a codelist property in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
