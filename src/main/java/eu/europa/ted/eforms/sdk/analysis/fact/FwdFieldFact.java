@@ -68,6 +68,19 @@ public class FwdFieldFact implements SdkComponentFact<String> {
     return this.field.getAttributeName();
   }
 
+  public List<String> getAttributes() {
+    return this.field.getAttributes();
+  }
+
+  public String getIdentifiedBusinessEntityId() {
+    return this.field.getIdentifiedBusinessEntityId();
+  }
+
+  /** Mirrors {@code FieldFact.getCodelistId}. */
+  public String getCodelistId() {
+    return this.field.getCodelist() == null ? null : this.field.getCodelist().getValue().getId();
+  }
+
   public String getCalculatedValue() {
     return this.field.getCalculatedValue();
   }
