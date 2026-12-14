@@ -44,6 +44,15 @@ public class FwdField implements Serializable {
   /** It can be null if there is no parent. */
   private String parentNodeId;
 
+  /**
+   * Not part of the JSON: the {@link FwdNode} (from {@code fields/fwd/nodes.json}) whose id is
+   * {@link #parentNodeId}, wired by {@link
+   * eu.europa.ted.eforms.sdk.analysis.SdkLoader#getFwdFields()} the same way {@code
+   * Field.parentNode} is wired for {@code fields/fields.json} (TEDEFO-5441). {@code null} until
+   * wired, or if {@link #parentNodeId} does not resolve to an existing node.
+   */
+  private FwdNode parentNode;
+
   private String name;
   private String btId;
   private String xpathAbsolute;
@@ -97,6 +106,14 @@ public class FwdField implements Serializable {
 
   public void setParentNodeId(final String parentNodeId) {
     this.parentNodeId = parentNodeId;
+  }
+
+  public FwdNode getParentNode() {
+    return this.parentNode;
+  }
+
+  public void setParentNode(final FwdNode parentNode) {
+    this.parentNode = parentNode;
   }
 
   public String getName() {

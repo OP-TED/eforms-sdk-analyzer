@@ -7,6 +7,7 @@ import org.apache.commons.lang3.StringUtils;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.CodeListProperty;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.CodeListPropertyValue;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdField;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdNode;
 
 /**
  * Fact over a field of {@code fields/fwd/fields.json} (TEDEFO-5457). Deliberately duplicates the
@@ -28,6 +29,18 @@ public class FwdFieldFact implements SdkComponentFact<String> {
 
   public String getParentNodeId() {
     return this.field.getParentNodeId();
+  }
+
+  public FwdNode getParent() {
+    return this.field.getParentNode();
+  }
+
+  public String getXpathAbsolute() {
+    return this.field.getXpathAbsolute();
+  }
+
+  public String getXpathRelative() {
+    return this.field.getXpathRelative();
   }
 
   public String getType() {
