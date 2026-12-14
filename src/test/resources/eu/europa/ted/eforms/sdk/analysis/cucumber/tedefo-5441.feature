@@ -171,3 +171,90 @@ Feature: Fields - SDK 2 fwd checks ported from fieldsAndNodesRules.drl
     And I execute validation
     Then Rule "All fields of type code have a codelist property in fields/fwd/fields.json" should have been fired
     And I should get 1 SDK validation error
+
+  Scenario: Absolute XPath of field is not equal to the absolute XPath of a node in fields/fwd - valid
+    Given The following rules
+      | Absolute XPath of field is not equal to the absolute XPath of a node in fields/fwd |
+    And A "tedefo-5441/fwd-field-xpath-not-equal-node" folder with "valid" files
+    When I load all fwd fields
+    And I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Absolute XPath of field is not equal to the absolute XPath of a node in fields/fwd - invalid
+    Given The following rules
+      | Absolute XPath of field is not equal to the absolute XPath of a node in fields/fwd |
+    And A "tedefo-5441/fwd-field-xpath-not-equal-node" folder with "invalid" files
+    When I load all fwd fields
+    And I load all fwd nodes
+    And I execute validation
+    Then Rule "Absolute XPath of field is not equal to the absolute XPath of a node in fields/fwd" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Absolute XPath of field is not equal to the absolute XPath of another field in fields/fwd/fields.json - valid
+    Given The following rules
+      | Absolute XPath of field is not equal to the absolute XPath of another field in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-xpath-unique" folder with "valid" files
+    When I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Absolute XPath of field is not equal to the absolute XPath of another field in fields/fwd/fields.json - invalid
+    Given The following rules
+      | Absolute XPath of field is not equal to the absolute XPath of another field in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-xpath-unique" folder with "invalid" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "Absolute XPath of field is not equal to the absolute XPath of another field in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Absolute XPath of node is not equal to the absolute XPath of another node in fields/fwd/nodes.json - valid
+    Given The following rules
+      | Absolute XPath of node is not equal to the absolute XPath of another node in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-xpath-unique" folder with "valid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Absolute XPath of node is not equal to the absolute XPath of another node in fields/fwd/nodes.json - invalid
+    Given The following rules
+      | Absolute XPath of node is not equal to the absolute XPath of another node in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-xpath-unique" folder with "invalid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then Rule "Absolute XPath of node is not equal to the absolute XPath of another node in fields/fwd/nodes.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Relative XPath of field does not contain an ascending step in fields/fwd/fields.json - valid
+    Given The following rules
+      | Relative XPath of field does not contain an ascending step in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-xpath-relative-no-ascending-step" folder with "valid" files
+    When I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Relative XPath of field does not contain an ascending step in fields/fwd/fields.json - invalid
+    Given The following rules
+      | Relative XPath of field does not contain an ascending step in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-xpath-relative-no-ascending-step" folder with "invalid" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "Relative XPath of field does not contain an ascending step in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Relative XPath of node does not contain an ascending step in fields/fwd/nodes.json - valid
+    Given The following rules
+      | Relative XPath of node does not contain an ascending step in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-xpath-relative-no-ascending-step" folder with "valid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Relative XPath of node does not contain an ascending step in fields/fwd/nodes.json - invalid
+    Given The following rules
+      | Relative XPath of node does not contain an ascending step in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-xpath-relative-no-ascending-step" folder with "invalid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then Rule "Relative XPath of node does not contain an ascending step in fields/fwd/nodes.json" should have been fired
+    And I should get 1 SDK validation error

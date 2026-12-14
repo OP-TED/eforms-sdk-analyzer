@@ -1,0 +1,6 @@
+{
+  "nodes": [
+    { "id": "ND-A", "xpathAbsolute": "/*/cac:ProcurementProjectLot" },
+    { "id": "ND-B", "xpathAbsolute": "/*/cac:ProcurementProjectLot" }
+  ]
+}
