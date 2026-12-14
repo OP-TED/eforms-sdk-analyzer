@@ -472,3 +472,35 @@ Feature: Fields - SDK 2 fwd checks ported from fieldsAndNodesRules.drl
     And I execute validation
     Then Rule "Field constraints do not have duplicate notice types identifiers in fields/fwd/fields.json" should have been fired
     And I should get 1 SDK validation error
+
+  # Defensive coverage: a collection or nested object that the current mdm-lib exporter always
+  # populates by construction, but that this analyzer has no way to guarantee for every SDK
+  # folder it might ever be pointed at (hand-edited content, a different/older/future exporter,
+  # or mdm-lib's separate "analyse emd" path, none of which were checked for the same guarantee).
+  # The analyzer must not crash on a null/empty/absent one - at worst it should report a finding,
+  # same as for any other invalid content.
+
+  Scenario: A codelist property present but with no value does not crash field validation
+    Given The following rules
+      | All fields of type code have a codelist property in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-codelist-value-missing" folder with "malformed" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "All fields of type code have a codelist property in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: An element field with no attributes list at all does not crash field validation
+    Given The following rules
+      | Relationships between fields for element and attribute are consistent in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-attributes-null" folder with "malformed" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "Relationships between fields for element and attribute are consistent in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Empty fields/fwd/fields.json and fields/fwd/nodes.json arrays do not crash any fwd rule
+    Given A "tedefo-5441/fwd-fields-and-nodes-empty" folder with "malformed" files
+    When I load all fwd fields
+    And I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors

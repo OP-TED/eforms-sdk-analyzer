@@ -76,9 +76,23 @@ public class FwdFieldFact implements SdkComponentFact<String> {
     return this.field.getIdentifiedBusinessEntityId();
   }
 
-  /** Mirrors {@code FieldFact.getCodelistId}. */
+  /**
+   * Mirrors {@code FieldFact.getCodelistId}, but — unlike it — tolerates a {@code codelist}
+   * property with no {@code value} (e.g. {@code "codelist": {}"}) rather than throwing
+   * (TEDEFO-5441). Not a shape the current mdm-lib exporter produces (SDK1's {@code
+   * FieldCodelists.handle()} always builds a concrete value before ever setting the property, and
+   * {@code FieldV2} only maps an already-non-null SDK1 value through) — this is defensive, for SDK
+   * folders not produced by that exact path: hand-edited content, a future exporter regression, or
+   * mdm-lib's separate {@code analyse emd} path, which was not checked for the same guarantee. A
+   * null-guard here means such a field surfaces as a normal "missing codelist" finding instead of
+   * crashing the whole validation run.
+   */
   public String getCodelistId() {
-    return this.field.getCodelist() == null ? null : this.field.getCodelist().getValue().getId();
+    if (this.field.getCodelist() == null) {
+      return null;
+    }
+    final CodeListPropertyValue value = this.field.getCodelist().getValue();
+    return value == null ? null : value.getId();
   }
 
   public String getCalculatedValue() {
