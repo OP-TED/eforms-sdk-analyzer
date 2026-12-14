@@ -330,3 +330,71 @@ Feature: Fields - SDK 2 fwd checks ported from fieldsAndNodesRules.drl
     And I execute validation
     Then Rule "The absolute XPath of every field is consistent with its parent and its relative XPath in fields/fwd/fields.json" should have been fired
     And I should get 1 SDK validation error
+
+  Scenario: Every field has an XSD sequence order in fields/fwd/fields.json - valid
+    Given The following rules
+      | Every field has an XSD sequence order in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-has-xsd-sequence-order" folder with "valid" files
+    When I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Every field has an XSD sequence order in fields/fwd/fields.json - invalid
+    Given The following rules
+      | Every field has an XSD sequence order in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-has-xsd-sequence-order" folder with "invalid" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "Every field has an XSD sequence order in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Every non-root node has an XSD sequence order in fields/fwd/nodes.json - valid
+    Given The following rules
+      | Every non-root node has an XSD sequence order in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-has-xsd-sequence-order" folder with "valid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Every non-root node has an XSD sequence order in fields/fwd/nodes.json - invalid
+    Given The following rules
+      | Every non-root node has an XSD sequence order in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-has-xsd-sequence-order" folder with "invalid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then Rule "Every non-root node has an XSD sequence order in fields/fwd/nodes.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Every field has XSD sequence order consistent with relative xpath in fields/fwd/fields.json - valid
+    Given The following rules
+      | Every field has XSD sequence order consistent with relative xpath in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-xsd-sequence-order-consistent" folder with "valid" files
+    When I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Every field has XSD sequence order consistent with relative xpath in fields/fwd/fields.json - invalid
+    Given The following rules
+      | Every field has XSD sequence order consistent with relative xpath in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-xsd-sequence-order-consistent" folder with "invalid" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "Every field has XSD sequence order consistent with relative xpath in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Every non-root node has XSD sequence order consistent with relative xpath in fields/fwd/nodes.json - valid
+    Given The following rules
+      | Every non-root node has XSD sequence order consistent with relative xpath in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-xsd-sequence-order-consistent" folder with "valid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Every non-root node has XSD sequence order consistent with relative xpath in fields/fwd/nodes.json - invalid
+    Given The following rules
+      | Every non-root node has XSD sequence order consistent with relative xpath in fields/fwd/nodes.json |
+    And A "tedefo-5441/fwd-node-xsd-sequence-order-consistent" folder with "invalid" files
+    When I load all fwd nodes
+    And I execute validation
+    Then Rule "Every non-root node has XSD sequence order consistent with relative xpath in fields/fwd/nodes.json" should have been fired
+    And I should get 1 SDK validation error
