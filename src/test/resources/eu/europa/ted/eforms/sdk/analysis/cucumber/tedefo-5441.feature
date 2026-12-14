@@ -398,3 +398,77 @@ Feature: Fields - SDK 2 fwd checks ported from fieldsAndNodesRules.drl
     And I execute validation
     Then Rule "Every non-root node has XSD sequence order consistent with relative xpath in fields/fwd/nodes.json" should have been fired
     And I should get 1 SDK validation error
+
+  Scenario: The notice subtype referenced in field constraints exists in fields/fwd/fields.json - valid
+    Given The following rules
+      | The notice subtype referenced in field constraints exists in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-notice-subtype-exists" folder with "valid" files
+    When I load all fwd fields
+    And I load all notice types
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: The notice subtype referenced in field constraints exists in fields/fwd/fields.json - invalid
+    Given The following rules
+      | The notice subtype referenced in field constraints exists in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-notice-subtype-exists" folder with "invalid" files
+    When I load all fwd fields
+    And I load all notice types
+    And I execute validation
+    Then Rule "The notice subtype referenced in field constraints exists in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Field is present in the notice type definitions for which it is mandatory in fields/fwd/fields.json - valid
+    Given The following rules
+      | Field is present in the notice type definitions for which it is mandatory in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-mandatory-present-in-notice-type" folder with "valid" files
+    When I load all fwd fields
+    And I load all notice types
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Field is present in the notice type definitions for which it is mandatory in fields/fwd/fields.json - invalid
+    Given The following rules
+      | Field is present in the notice type definitions for which it is mandatory in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-mandatory-present-in-notice-type" folder with "invalid" files
+    When I load all fwd fields
+    And I load all notice types
+    And I execute validation
+    Then Rule "Field is present in the notice type definitions for which it is mandatory in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: The labels referenced in field properties exist in fields/fwd/fields.json - valid
+    Given The following rules
+      | The labels referenced in field properties exist in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-label-exists" folder with "valid" files
+    When I load all fwd fields
+    And I load all labels
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: The labels referenced in field properties exist in fields/fwd/fields.json - invalid
+    Given The following rules
+      | The labels referenced in field properties exist in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-label-exists" folder with "invalid" files
+    When I load all fwd fields
+    And I load all labels
+    And I execute validation
+    Then Rule "The labels referenced in field properties exist in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
+
+  Scenario: Field constraints do not have duplicate notice types identifiers in fields/fwd/fields.json - valid
+    Given The following rules
+      | Field constraints do not have duplicate notice types identifiers in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-no-duplicate-notice-types" folder with "valid" files
+    When I load all fwd fields
+    And I execute validation
+    Then I should get 0 SDK validation errors
+
+  Scenario: Field constraints do not have duplicate notice types identifiers in fields/fwd/fields.json - invalid
+    Given The following rules
+      | Field constraints do not have duplicate notice types identifiers in fields/fwd/fields.json |
+    And A "tedefo-5441/fwd-field-no-duplicate-notice-types" folder with "invalid" files
+    When I load all fwd fields
+    And I execute validation
+    Then Rule "Field constraints do not have duplicate notice types identifiers in fields/fwd/fields.json" should have been fired
+    And I should get 1 SDK validation error
