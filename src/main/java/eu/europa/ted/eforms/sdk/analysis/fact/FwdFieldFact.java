@@ -1,13 +1,24 @@
 package eu.europa.ted.eforms.sdk.analysis.fact;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.AbstractConstraint;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.AbstractFieldProperty;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.BooleanConstraint;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.CodeListProperty;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.CodeListPropertyValue;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.XmlElementPosition;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdField;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdNode;
+import eu.europa.ted.eforms.sdk.analysis.util.XPathUtils;
+import eu.europa.ted.eforms.xpath.XPathInfo;
+import eu.europa.ted.eforms.xpath.XPathProcessor;
 
 /**
  * Fact over a field of {@code fields/fwd/fields.json} (TEDEFO-5457). Deliberately duplicates the
@@ -22,6 +33,8 @@ public class FwdFieldFact implements SdkComponentFact<String> {
   private static final long serialVersionUID = 1L;
 
   private final FwdField field;
+
+  private int stepCount = 0;
 
   public FwdFieldFact(final FwdField field) {
     this.field = field;
@@ -57,6 +70,121 @@ public class FwdFieldFact implements SdkComponentFact<String> {
 
   public String getCalculatedValue() {
     return this.field.getCalculatedValue();
+  }
+
+  public List<XmlElementPosition> getXsdSequenceOrder() {
+    return this.field.getXsdSequenceOrder();
+  }
+
+  public int getXsdSequenceOrderCount() {
+    return getXsdSequenceOrder() == null ? 0 : getXsdSequenceOrder().size();
+  }
+
+  /**
+   * True if the last step of the relative path corresponds to an XML attribute. Mirrors {@code
+   * FieldFact.isAttribute}.
+   */
+  public boolean isAttribute() {
+    return XPathProcessor.parse(getXpathRelative()).isAttribute();
+  }
+
+  /** Mirrors {@code FieldFact.getXpathRelativeElementCount}. */
+  public int getXpathRelativeElementCount() {
+    if (this.stepCount == 0 && getXpathRelative() != null) {
+      final XPathInfo xpathInfo = XPathProcessor.parse(getXpathRelative());
+      this.stepCount = xpathInfo.getSteps().size();
+      if (xpathInfo.isAttribute()) {
+        // we don't want to count attributes
+        this.stepCount--;
+      }
+    }
+    return this.stepCount;
+  }
+
+  /** Mirrors {@code FieldFact.getInvalidXpathRelativeSteps}. */
+  public List<String> getInvalidXpathRelativeSteps() {
+    return XPathProcessor.parse(getXpathRelative()).getSteps().stream()
+        .map(s -> s.getStepText())
+        .filter(x -> XPathUtils.isAscendingStep(x))
+        .collect(Collectors.toList());
+  }
+
+  /**
+   * The dynamic properties of the field that carry notice-type/label information. Unlike {@code
+   * FieldFact.getDynamicProperties}, this omits {@code repeatable} (a plain boolean here, not a
+   * {@code BooleanProperty} with constraints) and {@code inChangeNotice}/{@code
+   * inContinueProcedure} (not present on {@link FwdField} at all).
+   */
+  private Stream<AbstractFieldProperty<? extends AbstractConstraint<?>, ?>> getDynamicProperties() {
+    return Stream.of(this.field.getForbidden(), this.field.getMandatory(),
+        this.field.getCodelist(), this.field.getPattern(), this.field.getNumericRange(),
+        this.field.getAssertion());
+  }
+
+  /**
+   * Same exclusion of the assertion property as {@code FieldFact.getSingleValuedDynamicProperties}
+   * (a field regularly has several assertions for the same notice subtype on purpose).
+   */
+  private Stream<AbstractFieldProperty<? extends AbstractConstraint<?>, ?>> getSingleValuedDynamicProperties() {
+    return Stream.of(this.field.getForbidden(), this.field.getMandatory(),
+        this.field.getCodelist(), this.field.getPattern(), this.field.getNumericRange());
+  }
+
+  /** Mirrors {@code FieldFact.getAllNoticeTypes}. */
+  public Set<String> getAllNoticeTypes() {
+    final Set<String> noticeTypes = new HashSet<>();
+    getDynamicProperties().forEach(property -> {
+      if (property != null) {
+        noticeTypes.addAll(property.getAllNoticeTypeIds());
+      }
+    });
+    return noticeTypes;
+  }
+
+  /** Mirrors {@code FieldFact.getDuplicateNoticeTypes}. */
+  public Set<String> getDuplicateNoticeTypes() {
+    final Set<String> noticeTypes = new HashSet<>();
+    getSingleValuedDynamicProperties().forEach(property -> {
+      if (property != null) {
+        noticeTypes.addAll(property.getDuplicateNoticeTypeIds());
+      }
+    });
+    return noticeTypes;
+  }
+
+  /** Mirrors {@code FieldFact.getAllLabelIds}. */
+  public Set<String> getAllLabelIds() {
+    final Set<String> labelIds = new HashSet<>();
+    getDynamicProperties().forEach(property -> {
+      if (property != null) {
+        labelIds.add(property.getMessage());
+        labelIds.addAll(property.getAllConstraintsLabelIds());
+      }
+    });
+    return labelIds;
+  }
+
+  /** Mirrors {@code FieldFact.getAlwaysMandatoryConstraint}. */
+  public BooleanConstraint getAlwaysMandatoryConstraint() {
+    if (this.field.getMandatory() == null) {
+      return null;
+    }
+
+    final List<BooleanConstraint> constraints = this.field.getMandatory().getConstraints();
+    if (constraints == null) {
+      return null;
+    }
+
+    final BooleanConstraint mandatory = constraints.stream()
+        .filter((BooleanConstraint constraint) -> StringUtils.isBlank(constraint.getCondition()))
+        .findFirst()
+        .orElse(null);
+
+    if (mandatory != null && this.field.getForbidden() != null) {
+      mandatory.getNoticeTypes().removeAll(this.field.getForbidden().getAllNoticeTypeIds());
+    }
+
+    return mandatory;
   }
 
   /**
