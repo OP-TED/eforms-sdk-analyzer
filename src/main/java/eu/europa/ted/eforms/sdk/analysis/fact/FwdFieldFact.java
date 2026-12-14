@@ -95,10 +95,14 @@ public class FwdFieldFact implements SdkComponentFact<String> {
 
   /**
    * True if the last step of the relative path corresponds to an XML attribute. Mirrors {@code
-   * FieldFact.isAttribute}.
+   * FieldFact.isAttribute}, but — unlike it — tolerates a null relative XPath (returning {@code
+   * false}) rather than throwing: a minimal test fixture for one fwd rule has no reason to fill in
+   * every field's xpathRelative just so unrelated rules over the same fwdFields data store (e.g.
+   * "Fields corresponding to XML attributes...") don't crash the whole validation run instead of
+   * simply not matching (TEDEFO-5441).
    */
   public boolean isAttribute() {
-    return XPathProcessor.parse(getXpathRelative()).isAttribute();
+    return getXpathRelative() != null && XPathProcessor.parse(getXpathRelative()).isAttribute();
   }
 
   /** Mirrors {@code FieldFact.getXpathRelativeElementCount}. */
@@ -114,8 +118,14 @@ public class FwdFieldFact implements SdkComponentFact<String> {
     return this.stepCount;
   }
 
-  /** Mirrors {@code FieldFact.getInvalidXpathRelativeSteps}. */
+  /**
+   * Mirrors {@code FieldFact.getInvalidXpathRelativeSteps}, tolerating a null relative XPath the
+   * same way {@link #isAttribute()} does (TEDEFO-5441).
+   */
   public List<String> getInvalidXpathRelativeSteps() {
+    if (getXpathRelative() == null) {
+      return List.of();
+    }
     return XPathProcessor.parse(getXpathRelative()).getSteps().stream()
         .map(s -> s.getStepText())
         .filter(x -> XPathUtils.isAscendingStep(x))

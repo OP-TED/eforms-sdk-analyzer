@@ -54,8 +54,17 @@ public class FwdNodeFact implements SdkComponentFact<String> {
     return this.stepCount;
   }
 
-  /** Mirrors {@code NodeFact.getInvalidXpathRelativeSteps}. */
+  /**
+   * Mirrors {@code NodeFact.getInvalidXpathRelativeSteps}, tolerating a null relative XPath
+   * (returning no invalid steps) rather than throwing: a minimal test fixture for one fwd rule has
+   * no reason to fill in every node's xpathRelative just so this unrelated rule over the same
+   * fwdNodes data store doesn't crash the whole validation run instead of simply not matching
+   * (TEDEFO-5441).
+   */
   public List<String> getInvalidXpathRelativeSteps() {
+    if (getXpathRelative() == null) {
+      return List.of();
+    }
     return XPathProcessor.parse(getXpathRelative()).getSteps().stream()
         .map(s -> s.getStepText())
         .filter(s -> XPathUtils.isAscendingStep(s))
