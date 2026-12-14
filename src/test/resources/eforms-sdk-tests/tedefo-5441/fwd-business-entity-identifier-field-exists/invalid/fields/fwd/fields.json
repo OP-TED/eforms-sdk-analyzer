@@ -1,0 +1,5 @@
+{
+  "fields": [
+    { "id": "BT-137-Lot", "parentNodeId": "ND-Root", "type": "text", "identifiedBusinessEntityId": "other" }
+  ]
+}
