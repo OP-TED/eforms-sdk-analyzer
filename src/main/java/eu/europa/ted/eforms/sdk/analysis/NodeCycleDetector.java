@@ -86,7 +86,10 @@ final class NodeCycleDetector {
         }
       });
     } catch (final JacksonException e) {
-      logger.debug("Could not read node hierarchy from [{}]: {}", jsonFile, e.getMessage());
+      // Logged, not rethrown: a failure here is tolerated as "no parents found" (the file is
+      // reported as unreadable by the loader elsewhere), but the exception itself is still
+      // passed to the logger (not just its message) so the stack trace isn't lost.
+      logger.debug("Could not read node hierarchy from [{}]", jsonFile, e);
     }
     return parentById;
   }
