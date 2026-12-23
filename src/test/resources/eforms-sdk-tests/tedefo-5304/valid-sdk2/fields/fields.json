@@ -80,7 +80,7 @@
       "attributeName": "listName",
       "xpathAbsolute": "/*/cbc:BT-764-Lot/@listName",
       "xpathRelative": "@listName",
-      "calculatedValue": "WITH ND-Root COMPUTE 'ecatalog-submission'"
+      "presetValue": "ecatalog-submission"
     },
     {
       "id": "OPP-035-Tender-List",
@@ -91,7 +91,7 @@
       "attributeName": "listName",
       "xpathAbsolute": "/*/cbc:OPP-035-Tender/@listName",
       "xpathRelative": "@listName",
-      "calculatedValue": "WITH ND-Root COMPUTE 'contract-detail'"
+      "presetValue": "contract-detail"
     },
     {
       "id": "BT-03-notice",

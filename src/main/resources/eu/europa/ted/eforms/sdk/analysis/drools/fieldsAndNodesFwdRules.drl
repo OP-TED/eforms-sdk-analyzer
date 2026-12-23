@@ -1,0 +1,132 @@
+package eu.europa.ted.eforms.sdk.analysis.drools;
+
+unit SdkUnit;
+
+import eu.europa.ted.eforms.sdk.analysis.vo.AssetRef;
+
+// TEDEFO-5457: integrity rules over the SDK 2 "fwd" metadata (fields/fwd/*.json and
+// validation/dependencies.json), loaded into their own data stores separate from
+// fields/fields.json. All rules here are @sdkMajor(2): an SDK 1 folder has no fwd content (the
+// data stores are empty), so these rules would simply never match, but tagging them keeps that
+// explicit and matches the convention of fieldsAndNodesRules.drl's own @sdkMajor(1)/@sdkMajor(2)
+// listName rules.
+
+rule "Every field identifier is unique in fields/fwd/fields.json"
+  @sdkMajor(2)
+  @problem("Field identifier is used by more than one field in fields/fwd/fields.json")
+when
+  /fwdFields[ $f: this, $id: id ];
+  /fwdFields[ $other: this, this != $f, id == $id ]
+then
+  results.add(new ValidationResult($f, "Field identifier " + $id + " is used by more than one field in fields/fwd/fields.json", ValidationStatusEnum.ERROR));
+end
+
+rule "Every field's parent node exists in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @problem("Field's parent node is missing from fields/fwd/nodes.json")
+when
+  /fwdFields[ $f: this, $parentId: parentNodeId ]
+  not (exists /fwdNodes[ id == $parentId ])
+then
+  results.add(new ValidationResult($f, "Field parent ID " + $parentId + " does not correspond to an existing node in fields/fwd/nodes.json", ValidationStatusEnum.ERROR, AssetRef.node($parentId)));
+end
+
+rule "Every node identifier is unique in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @problem("Node identifier is used by more than one node in fields/fwd/nodes.json")
+when
+  /fwdNodes[ $n: this, $id: id ];
+  /fwdNodes[ $other: this, this != $n, id == $id ]
+then
+  results.add(new ValidationResult($n, "Node identifier " + $id + " is used by more than one node in fields/fwd/nodes.json", ValidationStatusEnum.ERROR));
+end
+
+rule "Every non-root node's parent exists in fields/fwd/nodes.json"
+  @sdkMajor(2)
+  @problem("Node's parent node is missing from fields/fwd/nodes.json")
+when
+  /fwdNodes[ $n: this, $parentId: parentId, parentId != null ]
+  not (exists /fwdNodes[ id == $parentId ])
+then
+  results.add(new ValidationResult($n, "Node parent ID " + $parentId + " does not correspond to an existing node in fields/fwd/nodes.json", ValidationStatusEnum.ERROR, AssetRef.node($parentId)));
+end
+
+rule "Every data type is declared once in fields/fwd/data-types.json"
+  @sdkMajor(2)
+  @problem("Data type is declared more than once in fields/fwd/data-types.json")
+when
+  /fwdDataTypes[ $d: this, $type: id ];
+  /fwdDataTypes[ $other: this, this != $d, id == $type ]
+then
+  results.add(new ValidationResult($d, "Data type " + $type + " is declared more than once in fields/fwd/data-types.json", ValidationStatusEnum.ERROR));
+end
+
+rule "Every field's type is a declared data type in fields/fwd/data-types.json"
+  @sdkMajor(2)
+  @problem("Field's type is missing from fields/fwd/data-types.json")
+when
+  /fwdFields[ $f: this, $type: type ]
+  not (exists /fwdDataTypes[ id == $type ])
+then
+  results.add(new ValidationResult($f, "Field type " + $type + " is not declared in fields/fwd/data-types.json", ValidationStatusEnum.ERROR));
+end
+
+rule "Every business entity's parent exists in fields/fwd/business-entity-hierarchy.json"
+  @sdkMajor(2)
+  @problem("Business entity's parent entity is missing from fields/fwd/business-entity-hierarchy.json")
+when
+  /fwdBusinessEntityHierarchy[ $e: this, $parentId: parentId, parentId != null ]
+  not (exists /fwdBusinessEntityHierarchy[ id == $parentId ])
+then
+  results.add(new ValidationResult($e, "Parent entity " + $parentId + " does not correspond to an existing business entity in fields/fwd/business-entity-hierarchy.json", ValidationStatusEnum.ERROR, AssetRef.businessEntity($parentId)));
+end
+
+rule "Every node's business entity exists in fields/fwd/business-entity-hierarchy.json"
+  @sdkMajor(2)
+  @problem("Node's business entity is missing from fields/fwd/business-entity-hierarchy.json")
+when
+  /fwdNodes[ $n: this, $beId: businessEntityId, businessEntityId != null ]
+  not (exists /fwdBusinessEntityHierarchy[ id == $beId ])
+then
+  results.add(new ValidationResult($n, "Business entity " + $beId + " does not correspond to an existing entity in fields/fwd/business-entity-hierarchy.json", ValidationStatusEnum.ERROR, AssetRef.businessEntity($beId)));
+end
+
+rule "Every business entity property's entity exists in fields/fwd/business-entity-hierarchy.json"
+  @sdkMajor(2)
+  @problem("Business entity property's entity is missing from fields/fwd/business-entity-hierarchy.json")
+when
+  /fwdBusinessEntityProperties[ $p: this, $entityId: entityId ]
+  not (exists /fwdBusinessEntityHierarchy[ id == $entityId ])
+then
+  results.add(new ValidationResult($p, "Entity " + $entityId + " does not correspond to an existing business entity in fields/fwd/business-entity-hierarchy.json", ValidationStatusEnum.ERROR, AssetRef.businessEntity($entityId)));
+end
+
+rule "Every entity type in the business entity composition exists in fields/fwd/business-entity-hierarchy.json"
+  @sdkMajor(2)
+  @problem("Business entity composition's entity type is missing from fields/fwd/business-entity-hierarchy.json")
+when
+  /fwdBusinessEntityComposition[ $c: this, $entityType: entityType, entityType != null ]
+  not (exists /fwdBusinessEntityHierarchy[ id == $entityType ])
+then
+  results.add(new ValidationResult($c, "Entity type " + $entityType + " does not correspond to an existing business entity in fields/fwd/business-entity-hierarchy.json", ValidationStatusEnum.ERROR, AssetRef.businessEntity($entityType)));
+end
+
+rule "Every field referenced in validation/dependencies.json exists"
+  @sdkMajor(2)
+  @problem("validation/dependencies.json references a missing field")
+when
+  $fieldId : /fwdDependencies[ $d: this ]/allReferencedFieldIds
+  not (exists /fields[ id == $fieldId ])
+then
+  results.add(new ValidationResult($d, "References missing field " + $fieldId, ValidationStatusEnum.ERROR, AssetRef.field($fieldId)));
+end
+
+rule "Every node referenced in validation/dependencies.json exists"
+  @sdkMajor(2)
+  @problem("validation/dependencies.json references a missing node")
+when
+  $nodeId : /fwdDependencies[ $d: this ]/allReferencedNodeIds
+  not (exists /nodes[ id == $nodeId ])
+then
+  results.add(new ValidationResult($d, "References missing node " + $nodeId, ValidationStatusEnum.ERROR, AssetRef.node($nodeId)));
+end
