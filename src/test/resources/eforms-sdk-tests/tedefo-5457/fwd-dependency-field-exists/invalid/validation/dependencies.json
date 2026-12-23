@@ -1,0 +1,9 @@
+{
+  "fields": [
+    {
+      "id": "BT-1-Lot",
+      "dependsOn": { "assert": [ { "ruleId": "R-1", "fields": [ "BT-Missing" ] } ] }
+    }
+  ],
+  "nodes": []
+}

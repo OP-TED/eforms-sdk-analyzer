@@ -111,6 +111,47 @@ public class SdkValidationSteps {
     sdkValidator.getSdkUnit().setNodes(new FactsLoader(testsFolder).loadNodes());
   }
 
+  // TEDEFO-5457: the SDK 2 "fwd" metadata, each loaded (and settable) independently, mirroring
+  // the steps above for fields/fields.json.
+
+  @When("I load all fwd fields")
+  public void i_load_all_fwd_fields() throws IOException {
+    sdkValidator.getSdkUnit().setFwdFields(new FactsLoader(testsFolder).loadFwdFields());
+  }
+
+  @When("I load all fwd nodes")
+  public void i_load_all_fwd_nodes() throws IOException {
+    sdkValidator.getSdkUnit().setFwdNodes(new FactsLoader(testsFolder).loadFwdNodes());
+  }
+
+  @When("I load all fwd data types")
+  public void i_load_all_fwd_data_types() throws IOException {
+    sdkValidator.getSdkUnit().setFwdDataTypes(new FactsLoader(testsFolder).loadFwdDataTypes());
+  }
+
+  @When("I load the fwd business entity hierarchy")
+  public void i_load_the_fwd_business_entity_hierarchy() throws IOException {
+    sdkValidator.getSdkUnit()
+        .setFwdBusinessEntityHierarchy(new FactsLoader(testsFolder).loadFwdBusinessEntityHierarchy());
+  }
+
+  @When("I load the fwd business entity properties")
+  public void i_load_the_fwd_business_entity_properties() throws IOException {
+    sdkValidator.getSdkUnit().setFwdBusinessEntityProperties(
+        new FactsLoader(testsFolder).loadFwdBusinessEntityProperties());
+  }
+
+  @When("I load the fwd business entity composition")
+  public void i_load_the_fwd_business_entity_composition() throws IOException {
+    sdkValidator.getSdkUnit().setFwdBusinessEntityComposition(
+        new FactsLoader(testsFolder).loadFwdBusinessEntityComposition());
+  }
+
+  @When("I load the fwd dependencies")
+  public void i_load_the_fwd_dependencies() throws IOException {
+    sdkValidator.getSdkUnit().setFwdDependencies(new FactsLoader(testsFolder).loadFwdDependencies());
+  }
+
   @When("I load all codelists")
   public void i_load_all_codelists()
       throws IOException, JAXBException, SAXException, ParserConfigurationException {

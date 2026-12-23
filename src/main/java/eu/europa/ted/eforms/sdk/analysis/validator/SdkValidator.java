@@ -95,7 +95,19 @@ public class SdkValidator implements Validator {
         .setViewTemplatesIndex(factsLoader.loadViewTemplatesIndex())
         .setXmlNotices(factsLoader.loadXmlNotices())
         .setSvrlReports(factsLoader.loadSvrlReports())
-        .setSchematrons(factsLoader.loadSchematrons());
+        .setSchematrons(factsLoader.loadSchematrons())
+        // TEDEFO-5457: loaded unconditionally, like every other fact type above — there is no
+        // "only for SDK major 2" branch here. SdkLoader already returns an empty store for an
+        // SDK 1 folder (no fields/fwd directory to read), and the rules over this content are
+        // @sdkMajor(2)-tagged, so they simply never fire for an SDK 1 profile even if a store
+        // happened to be non-empty.
+        .setFwdFields(factsLoader.loadFwdFields())
+        .setFwdNodes(factsLoader.loadFwdNodes())
+        .setFwdDataTypes(factsLoader.loadFwdDataTypes())
+        .setFwdBusinessEntityHierarchy(factsLoader.loadFwdBusinessEntityHierarchy())
+        .setFwdBusinessEntityProperties(factsLoader.loadFwdBusinessEntityProperties())
+        .setFwdBusinessEntityComposition(factsLoader.loadFwdBusinessEntityComposition())
+        .setFwdDependencies(factsLoader.loadFwdDependencies());
 
     fireAllRules();
     return this;

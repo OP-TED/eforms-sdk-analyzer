@@ -1,0 +1,6 @@
+{
+  "id": "Notice",
+  "properties": [
+    { "name": "lot", "type": "entity", "entityType": "Missing", "properties": [] }
+  ]
+}

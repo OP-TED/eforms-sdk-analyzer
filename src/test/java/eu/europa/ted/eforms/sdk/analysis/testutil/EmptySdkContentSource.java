@@ -13,11 +13,18 @@ import eu.europa.ted.eforms.sdk.analysis.domain.codelist.Codelist;
 import eu.europa.ted.eforms.sdk.analysis.domain.codelist.CodelistsIndex;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.BusinessEntity;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.FieldsAndNodes;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityComposition;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityHierarchy;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityProperties;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdDataTypes;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdFields;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdNodes;
 import eu.europa.ted.eforms.sdk.analysis.domain.label.Label;
 import eu.europa.ted.eforms.sdk.analysis.domain.label.TranslationsIndex;
 import eu.europa.ted.eforms.sdk.analysis.domain.noticetype.NoticeType;
 import eu.europa.ted.eforms.sdk.analysis.domain.noticetype.NoticeTypesForIndex;
 import eu.europa.ted.eforms.sdk.analysis.domain.schematron.SchematronFile;
+import eu.europa.ted.eforms.sdk.analysis.domain.validation.FwdDependencies;
 import eu.europa.ted.eforms.sdk.analysis.domain.view.index.TedefoViewTemplateIndex;
 import eu.europa.ted.eforms.sdk.analysis.domain.view.index.TedefoViewTemplatesIndex;
 
@@ -106,5 +113,43 @@ public class EmptySdkContentSource implements SdkContentSource {
   @Override
   public Set<SchematronFile> getSchematronFiles() {
     return Collections.emptySet();
+  }
+
+  // TEDEFO-5457: see the comment on SdkContentSource for why these are abstract rather than
+  // default methods. A stub source genuinely has nothing to offer here, so empty is correct.
+
+  @Override
+  public FwdFields getFwdFields() {
+    return new FwdFields();
+  }
+
+  @Override
+  public FwdNodes getFwdNodes() {
+    return new FwdNodes();
+  }
+
+  @Override
+  public FwdDataTypes getFwdDataTypes() {
+    return new FwdDataTypes();
+  }
+
+  @Override
+  public FwdBusinessEntityHierarchy getFwdBusinessEntityHierarchy() {
+    return new FwdBusinessEntityHierarchy();
+  }
+
+  @Override
+  public FwdBusinessEntityProperties getFwdBusinessEntityProperties() {
+    return new FwdBusinessEntityProperties();
+  }
+
+  @Override
+  public FwdBusinessEntityComposition getFwdBusinessEntityComposition() {
+    return new FwdBusinessEntityComposition();
+  }
+
+  @Override
+  public FwdDependencies getFwdDependencies() {
+    return new FwdDependencies();
   }
 }
