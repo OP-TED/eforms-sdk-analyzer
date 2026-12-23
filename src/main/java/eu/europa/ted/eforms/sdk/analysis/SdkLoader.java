@@ -36,6 +36,12 @@ import eu.europa.ted.eforms.sdk.analysis.domain.enums.Language;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.Field;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.FieldsAndNodes;
 import eu.europa.ted.eforms.sdk.analysis.domain.field.XmlStructureNode;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityComposition;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityHierarchy;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdBusinessEntityProperties;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdDataTypes;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdFields;
+import eu.europa.ted.eforms.sdk.analysis.domain.field.fwd.FwdNodes;
 import eu.europa.ted.eforms.sdk.analysis.domain.label.Label;
 import eu.europa.ted.eforms.sdk.analysis.domain.label.LanguageFileInfo;
 import eu.europa.ted.eforms.sdk.analysis.domain.label.TranslationsIndex;
@@ -51,6 +57,7 @@ import eu.europa.ted.eforms.sdk.analysis.domain.xml.Identification;
 import eu.europa.ted.eforms.sdk.analysis.domain.xml.Properties;
 import eu.europa.ted.eforms.sdk.analysis.domain.xml.SimpleCodeList.Row;
 import eu.europa.ted.eforms.sdk.analysis.domain.xml.SimpleCodeList.Row.Value;
+import eu.europa.ted.eforms.sdk.analysis.domain.validation.FwdDependencies;
 import eu.europa.ted.eforms.sdk.analysis.util.SchematronParser;
 import eu.europa.ted.eforms.sdk.analysis.util.XmlDataExtractor;
 import eu.europa.ted.eforms.sdk.analysis.util.XmlParser;
@@ -157,6 +164,69 @@ public class SdkLoader implements SdkContentSource {
     });
 
     return fieldsAndNodes;
+  }
+
+  /**
+   * Like {@link #loadJsonFile(Class, Path)}, but a missing file yields a fresh, empty instance
+   * instead of throwing. Used for the SDK 2 "fwd" files (TEDEFO-5457): an SDK 1 folder has no
+   * {@code fields/fwd} directory at all, and that is not an error, only the absence of content
+   * that only the SDK-2-tagged rules over it ever expect to find.
+   */
+  private <T> T loadJsonFileOrEmpty(final Class<T> clazz, final Path jsonFilePath)
+      throws IOException {
+    if (!Files.isRegularFile(jsonFilePath)) {
+      try {
+        return clazz.getDeclaredConstructor().newInstance();
+      } catch (final ReflectiveOperationException e) {
+        throw new IOException(MessageFormat.format(
+            "Cannot create an empty instance of [{0}] for the missing file [{1}]", clazz.getName(),
+            jsonFilePath), e);
+      }
+    }
+
+    return loadJsonFile(clazz, jsonFilePath);
+  }
+
+  public FwdFields getFwdFields() throws IOException {
+    return loadJsonFileOrEmpty(FwdFields.class, Path.of(sdkFolder.toString(),
+        SdkResource.FIELDS_FWD_FIELDS_JSON.getPath().toString()));
+  }
+
+  public FwdNodes getFwdNodes() throws IOException {
+    return loadJsonFileOrEmpty(FwdNodes.class, Path.of(sdkFolder.toString(),
+        SdkResource.FIELDS_FWD_NODES_JSON.getPath().toString()));
+  }
+
+  public FwdDataTypes getFwdDataTypes() throws IOException {
+    return loadJsonFileOrEmpty(FwdDataTypes.class, Path.of(sdkFolder.toString(),
+        SdkResource.FIELDS_FWD_DATA_TYPES.getPath().toString()));
+  }
+
+  public FwdBusinessEntityHierarchy getFwdBusinessEntityHierarchy() throws IOException {
+    return loadJsonFileOrEmpty(FwdBusinessEntityHierarchy.class, Path.of(sdkFolder.toString(),
+        SdkResource.FIELDS_FWD_BUSINESS_ENTITY_HIERARCHY.getPath().toString()));
+  }
+
+  public FwdBusinessEntityProperties getFwdBusinessEntityProperties() throws IOException {
+    return loadJsonFileOrEmpty(FwdBusinessEntityProperties.class, Path.of(sdkFolder.toString(),
+        SdkResource.FIELDS_FWD_BUSINESS_ENTITY_PROPERTIES.getPath().toString()));
+  }
+
+  public FwdBusinessEntityComposition getFwdBusinessEntityComposition() throws IOException {
+    return loadJsonFileOrEmpty(FwdBusinessEntityComposition.class, Path.of(sdkFolder.toString(),
+        SdkResource.FIELDS_FWD_BUSINESS_ENTITY_COMPOSITION.getPath().toString()));
+  }
+
+  public FwdDependencies getFwdDependencies() throws IOException {
+    final FwdDependencies dependencies = loadJsonFileOrEmpty(FwdDependencies.class,
+        Path.of(sdkFolder.toString(), SdkResource.VALIDATION_DEPENDENCIES_JSON.getPath().toString()));
+
+    // dependencies.json does not say, per entry, whether it describes a field or a node — only
+    // which top-level array it is in. Stamp it here so FwdDependencyFact can expose it.
+    dependencies.getFields().forEach(entry -> entry.setEntryKind("field"));
+    dependencies.getNodes().forEach(entry -> entry.setEntryKind("node"));
+
+    return dependencies;
   }
 
   public Set<NoticeType> getNoticeTypes() throws IOException {
