@@ -1,0 +1,21 @@
+{
+  "fields": [
+    {
+      "id": "BT-16-Organization-Company",
+      "parentNodeId": "ND-CompanyAddress",
+      "type": "text",
+      "disclosureControl": {
+        "groupId": "eop-info",
+        "withholdingCondition": "WITH BT-16-Organization-Company COMPUTE (OPT-200-Organization-Company in OPT-300-Tenderer or OPT-200-Organization-Company in OPT-301-Tenderer-SubCont)",
+        "undisclosedFieldSelector": "WITH ND-Root SELECT /BT-16-Organization-Company[(OPT-200-Organization-Company in OPT-300-Tenderer or OPT-200-Organization-Company in OPT-301-Tenderer-SubCont)]"
+      }
+    },
+    {
+      "id": "BT-1-Lot",
+      "parentNodeId": "ND-Root",
+      "type": "text",
+      "disclosureControl": { "groupId": "group-only" }
+    },
+    { "id": "BT-2-Lot", "parentNodeId": "ND-Root", "type": "text" }
+  ]
+}
