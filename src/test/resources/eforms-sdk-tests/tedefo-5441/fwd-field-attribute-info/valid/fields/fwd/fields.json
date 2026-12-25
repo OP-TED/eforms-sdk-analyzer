@@ -1,0 +1,12 @@
+{
+  "fields": [
+    {
+      "id": "BT-1-Lot-Scheme",
+      "parentNodeId": "ND-Lot",
+      "type": "text",
+      "xpathRelative": "cbc:ID/@schemeName",
+      "attributeName": "schemeName",
+      "attributeOf": "BT-1-Lot"
+    }
+  ]
+}

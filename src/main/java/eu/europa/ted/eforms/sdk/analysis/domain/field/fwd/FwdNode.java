@@ -15,13 +15,21 @@ public class FwdNode implements Serializable {
 
   private String id;
   private String parentId;
-  private String xpathAbsolute;
-  private String xpathRelative;
   private List<XmlElementPosition> xsdSequenceOrder;
   private boolean repeatable;
   private String businessEntityId;
   private String identifierFieldId;
   private String captionFieldId;
+  private String xpathAbsolute;
+  private String xpathRelative;
+
+  /**
+   * Not part of the JSON: the {@link FwdNode} whose id is {@link #parentId}, wired by {@link
+   * eu.europa.ted.eforms.sdk.analysis.SdkLoader#getFwdNodes()} the same way {@code
+   * XmlStructureNode.parent} is wired for {@code fields/fields.json} (TEDEFO-5441). {@code null}
+   * until wired, or if {@link #parentId} does not resolve to an existing node.
+   */
+  private FwdNode parent;
 
   public String getId() {
     return this.id;
@@ -37,6 +45,14 @@ public class FwdNode implements Serializable {
 
   public void setParentId(final String parentId) {
     this.parentId = parentId;
+  }
+
+  public FwdNode getParent() {
+    return this.parent;
+  }
+
+  public void setParent(final FwdNode parent) {
+    this.parent = parent;
   }
 
   public String getXpathAbsolute() {

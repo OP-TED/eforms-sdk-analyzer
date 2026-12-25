@@ -1,0 +1,11 @@
+{
+  "fields": [
+    {
+      "id": "BT-1-Lot",
+      "parentNodeId": "ND-Lot",
+      "type": "text",
+      "xpathAbsolute": "/*/wrong",
+      "xpathRelative": "cbc:ID"
+    }
+  ]
+}

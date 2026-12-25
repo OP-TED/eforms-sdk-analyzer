@@ -1,0 +1,9 @@
+{
+  "hierarchy": [
+    {
+      "id": "lot",
+      "name": "Lot",
+      "instanceIdentifier": { "identifierFieldId": "BT-137-Lot" }
+    }
+  ]
+}

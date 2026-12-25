@@ -20,6 +20,28 @@ public class FwdBusinessEntityHierarchyFact implements SdkComponentFact<String> 
     return this.entity.getNodeId();
   }
 
+  public String getLabelId() {
+    return this.entity.getLabelId();
+  }
+
+  /** Mirrors {@code BusinessEntityFact.getIdentifierFieldId}. */
+  public String getIdentifierFieldId() {
+    return this.entity.getInstanceIdentifier() == null ? null
+        : this.entity.getInstanceIdentifier().getIdentifierFieldId();
+  }
+
+  /** Mirrors {@code BusinessEntityFact.getCaptionFieldId}. */
+  public String getCaptionFieldId() {
+    return this.entity.getInstanceIdentifier() == null ? null
+        : this.entity.getInstanceIdentifier().getCaptionFieldId();
+  }
+
+  /** Mirrors {@code BusinessEntityFact.getReferencedBusinessEntityId}. */
+  public String getReferencedBusinessEntityId() {
+    return this.entity.getInstanceIdentifier() == null ? null
+        : this.entity.getInstanceIdentifier().getReferencedBusinessEntityId();
+  }
+
   @Override
   public String getId() {
     return this.entity.getId();

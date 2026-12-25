@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "id": "ND-Root", "xpathAbsolute": "/*" },
+    {
+      "id": "ND-Lot",
+      "parentId": "ND-Root",
+      "xpathAbsolute": "/*/wrong",
+      "xpathRelative": "cac:ProcurementProjectLot"
+    }
+  ]
+}

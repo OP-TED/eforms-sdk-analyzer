@@ -1,0 +1,11 @@
+{
+  "fields": [
+    {
+      "id": "BT-1-Lot",
+      "parentNodeId": "ND-Root",
+      "type": "text",
+      "xpathRelative": "cac:Lot/cbc:ID",
+      "xsdSequenceOrder": [ { "cbc:ID": 2 } ]
+    }
+  ]
+}
