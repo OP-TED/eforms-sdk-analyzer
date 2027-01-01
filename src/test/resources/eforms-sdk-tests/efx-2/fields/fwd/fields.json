@@ -130,6 +130,7 @@
     }
   }, {
     "id" : "BT-02-notice",
+    "attributes" : [ "BT-03-notice" ],
     "parentNodeId" : "ND-Root",
     "name" : "Notice Type",
     "btId" : "BT-02",

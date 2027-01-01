@@ -1,0 +1,8 @@
+{
+  "properties": [
+    { "entityId": "Notice", "name": "formType", "dataType": "code" },
+    { "entityId": "Notice", "name": "noticeType", "dataType": "code" },
+    { "entityId": "Notice", "name": "legalBases", "entityType": "LocalLegalBasis", "repeatable": true },
+    { "entityId": "LocalLegalBasis", "name": "identifier", "dataType": "id" }
+  ]
+}

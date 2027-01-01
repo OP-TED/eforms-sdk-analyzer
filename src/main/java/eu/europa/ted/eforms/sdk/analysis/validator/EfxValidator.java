@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
@@ -19,7 +20,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.antlr.v4.runtime.BaseErrorListener;
 import org.antlr.v4.runtime.CharStreams;
@@ -40,6 +40,7 @@ import eu.europa.ted.eforms.sdk.analysis.domain.view.index.TedefoViewTemplateInd
 import eu.europa.ted.eforms.sdk.analysis.efx.WithholdableFieldListener;
 import eu.europa.ted.eforms.sdk.analysis.efx.mock.MarkupGeneratorMock;
 import eu.europa.ted.eforms.sdk.analysis.enums.ValidationStatusEnum;
+import eu.europa.ted.eforms.sdk.analysis.fact.BusinessEntityMetadataFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.FieldFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.SdkComponentFact;
 import eu.europa.ted.eforms.sdk.analysis.fact.ViewTemplateFact;
@@ -52,6 +53,7 @@ import eu.europa.ted.efx.exceptions.InvalidArgumentException;
 import eu.europa.ted.efx.exceptions.InvalidIdentifierException;
 import eu.europa.ted.efx.exceptions.InvalidIndentationException;
 import eu.europa.ted.efx.exceptions.InvalidUsageException;
+import eu.europa.ted.efx.exceptions.SdkInconsistencyException;
 import eu.europa.ted.efx.exceptions.SymbolResolutionException;
 import eu.europa.ted.efx.exceptions.ThrowingErrorListener;
 import eu.europa.ted.efx.exceptions.TypeMismatchException;
@@ -62,8 +64,8 @@ import eu.europa.ted.efx.interfaces.TranslatorDependencyFactory;
 import eu.europa.ted.efx.interfaces.TranslatorOptions;
 import eu.europa.ted.efx.interfaces.ValidatorGenerator;
 import eu.europa.ted.efx.model.CombinedText;
-import eu.europa.ted.efx.sdk2.FileSystemIncludedFileResolver;
-import eu.europa.ted.efx.sdk2.IncludeProcessor;
+import eu.europa.ted.efx.includes.FileSystemIncludedFileResolver;
+import eu.europa.ted.efx.includes.IncludeProcessor;
 
 /**
  * Validates EFX expressions and templates 
@@ -97,7 +99,7 @@ public class EfxValidator implements Validator {
     this.sdkVersion = new SdkVersion(sdkMetadata.getVersion()).toStringWithoutPatch();
     this.sdk2 = "2".equals(new SdkVersion(sdkMetadata.getVersion()).getMajor());
 
-    this.dependencyFactory = new DependencyFactory(sdkFolder);
+    this.dependencyFactory = new DependencyFactory();
 
     this.sdkLoader = new SdkLoader(Path.of(sdkFolder.toString()));
 
@@ -146,13 +148,7 @@ public class EfxValidator implements Validator {
   }
 
   private void runTemplates(final boolean parallel) throws IOException {
-    final Set<String> withholdableFields = this.sdk2
-        ? sdkLoader.getFieldsAndNodes().getFields().stream()
-            .filter(field -> field.getPrivacy() != null).map(Field::getId)
-            .collect(Collectors.toSet())
-        : Set.of();
-    forEach(parallel, "templates", sdkLoader.getViewTemplates(),
-        template -> validateTemplate(template, withholdableFields));
+    forEach(parallel, "templates", this.sdkLoader.getViewTemplates(), this::validateTemplate);
   }
 
   private void runExpressions(final boolean parallel) throws IOException {
@@ -164,8 +160,7 @@ public class EfxValidator implements Validator {
    * Translates a view template, and checks one of SDK 2 that translates for fields that can be
    * withheld.
    */
-  private void validateTemplate(final TedefoViewTemplateIndex template,
-      final Set<String> withholdableFields) {
+  private void validateTemplate(final TedefoViewTemplateIndex template) {
     final Path templatePath = Path.of(sdkFolder.toString(),
         SdkResource.VIEW_TEMPLATES.getPath().toString(), template.getFilename());
     logger.debug("Compiling template [{}] using file [{}]", template.getId(), templatePath);
@@ -176,7 +171,7 @@ public class EfxValidator implements Validator {
       return;
     }
     if (this.sdk2) {
-      checkWithholdableFields(template, templatePath, withholdableFields);
+      this.checkWithholdableFields(template, templatePath);
     }
   }
 
@@ -187,17 +182,19 @@ public class EfxValidator implements Validator {
    * that it is not missed.
    */
   private void checkWithholdableFields(final TedefoViewTemplateIndex template,
-      final Path templatePath, final Set<String> withholdableFields) {
+      final Path templatePath) {
     final ViewTemplateFact fact = new ViewTemplateFact(template);
     try {
       final CombinedText text = new IncludeProcessor(
           new FileSystemIncludedFileResolver(templatePath.toAbsolutePath().getParent()))
           .resolve(CharStreams.fromPath(templatePath));
       for (final WithholdableFieldListener.Warning warning : WithholdableFieldListener.warningsOf(
-          text, text.getLineMap(), withholdableFields)) {
+          text, this.dependencyFactory.createSymbolResolver(this.sdkVersion, SdkAnalyzerSymbolResolver.QUALIFIER))) {
         record(fact, warning.getMessage(), ValidationStatusEnum.WARNING,
             "Field that can be withheld used in an expression");
       }
+    } catch (final SdkInconsistencyException e) {
+      this.record(fact, e);
     } catch (final Exception e) {
       logger.error("The check for fields that can be withheld failed on template [{}]",
           template.getId(), e);
@@ -248,13 +245,14 @@ public class EfxValidator implements Validator {
 
   /**
    * The problem category for a failure raised while translating EFX. A failure within the EFX/ANTLR
-   * taxonomy reads uniformly as {@code "EFX compilation error: <type>"} (the {@code <type>} is the
-   * short, honest name of the failure — see {@link #efxErrorType}). Anything outside that taxonomy is
-   * not an EFX-author mistake but an unexpected analyzer/toolkit failure (e.g. a NullPointerException or
-   * a concurrency bug from the parallel passes); it is labelled {@code "Unexpected analyzer error:
-   * <type>"} so it stands out loudly instead of blending into the EFX errors against innocent fields.
+   * parser or translator can identify an error in the expression or in the SDK data. Group SDK
+   * data errors by the toolkit's code so that new codes in later snapshots are recognised too.
    */
-  private static String efxProblem(final Throwable error) {
+  static String efxProblem(final Throwable error) {
+    if (error instanceof SdkInconsistencyException) {
+      final String code = ((SdkInconsistencyException) error).getErrorCode().name();
+      return "SDK data error: " + code.toLowerCase(Locale.ROOT).replace('_', ' ');
+    }
     return efxErrorType(error)
         .map(type -> "EFX compilation error: " + type)
         .orElse("Unexpected analyzer error: " + error.getClass().getSimpleName());
@@ -485,22 +483,24 @@ public class EfxValidator implements Validator {
     return new ArrayList<>(this.findings);
   }
 
-  private static final class DependencyFactory implements TranslatorDependencyFactory {
-    private final Path sdkFolder;
-
-    private DependencyFactory(final Path sdkFolder) {
-      this.sdkFolder = sdkFolder;
-    }
+  private final class DependencyFactory implements TranslatorDependencyFactory {
+    // Two SDK folders can carry the same version but declare different fields and entities.
+    // Share the resolver only among translations of the SDK being analysed.
+    private SdkAnalyzerSymbolResolver resolver;
 
     @Override
-    public SymbolResolver createSymbolResolver(final String sdkVersion, String qualifier) {
-      try {
-        // We want SdkAnalyzerSymbolResolver, so always indicate its qualifier
-        return ComponentFactory.getSymbolResolver(sdkVersion, SdkAnalyzerSymbolResolver.QUALIFIER,
-            sdkFolder);
-      } catch (InstantiationException e) {
-        throw new RuntimeException(e.getMessage(), e);
+    public synchronized SymbolResolver createSymbolResolver(final String sdkVersion, String qualifier) {
+      if (this.resolver == null) {
+        try {
+          this.resolver = new SdkAnalyzerSymbolResolver(sdkVersion, EfxValidator.this.sdkFolder);
+          this.resolver.getBusinessEntityError().ifPresent(message ->
+              EfxValidator.this.record(new BusinessEntityMetadataFact(), message, ValidationStatusEnum.ERROR,
+                  "SDK data error: invalid business entity metadata"));
+        } catch (InstantiationException e) {
+          throw new IllegalStateException(e.getMessage(), e);
+        }
       }
+      return this.resolver;
     }
 
     @Override
