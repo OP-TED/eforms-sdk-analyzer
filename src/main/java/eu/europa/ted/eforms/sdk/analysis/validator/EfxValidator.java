@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
@@ -49,6 +50,7 @@ import eu.europa.ted.efx.exceptions.InvalidArgumentException;
 import eu.europa.ted.efx.exceptions.InvalidIdentifierException;
 import eu.europa.ted.efx.exceptions.InvalidIndentationException;
 import eu.europa.ted.efx.exceptions.InvalidUsageException;
+import eu.europa.ted.efx.exceptions.SdkInconsistencyException;
 import eu.europa.ted.efx.exceptions.SymbolResolutionException;
 import eu.europa.ted.efx.exceptions.ThrowingErrorListener;
 import eu.europa.ted.efx.exceptions.TypeMismatchException;
@@ -184,13 +186,14 @@ public class EfxValidator implements Validator {
 
   /**
    * The problem category for a failure raised while translating EFX. A failure within the EFX/ANTLR
-   * taxonomy reads uniformly as {@code "EFX compilation error: <type>"} (the {@code <type>} is the
-   * short, honest name of the failure — see {@link #efxErrorType}). Anything outside that taxonomy is
-   * not an EFX-author mistake but an unexpected analyzer/toolkit failure (e.g. a NullPointerException or
-   * a concurrency bug from the parallel passes); it is labelled {@code "Unexpected analyzer error:
-   * <type>"} so it stands out loudly instead of blending into the EFX errors against innocent fields.
+   * parser or translator can identify an error in the expression or in the SDK data. Group SDK
+   * data errors by the toolkit's code so that new codes in later snapshots are recognised too.
    */
-  private static String efxProblem(final Throwable error) {
+  static String efxProblem(final Throwable error) {
+    if (error instanceof SdkInconsistencyException) {
+      final String code = ((SdkInconsistencyException) error).getErrorCode().name();
+      return "SDK data error: " + code.toLowerCase(Locale.ROOT).replace('_', ' ');
+    }
     return efxErrorType(error)
         .map(type -> "EFX compilation error: " + type)
         .orElse("Unexpected analyzer error: " + error.getClass().getSimpleName());
