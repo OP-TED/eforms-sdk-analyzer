@@ -1,0 +1,6 @@
+{
+  "hierarchy": [
+    { "id": "Notice", "nodeId": "ND-Root" },
+    { "id": "LocalLegalBasis", "nodeId": "ND-LocalLegalBasisWithID", "repeatable": true }
+  ]
+}

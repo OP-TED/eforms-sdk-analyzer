@@ -3,22 +3,143 @@ package eu.europa.ted.eforms.sdk.analysis.efx;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.antlr.v4.runtime.CharStreams;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import eu.europa.ted.eforms.sdk.analysis.efx.WithholdableFieldListener.Warning;
+import eu.europa.ted.eforms.sdk.analysis.SdkAnalyzerSymbolResolver;
 import eu.europa.ted.efx.model.LineMap;
 
 class WithholdableFieldListenerTest {
+
+  private static SdkAnalyzerSymbolResolver symbols;
+
+  @BeforeAll
+  static void loadSdk() throws Exception {
+    final Path sdk = Path.of(WithholdableFieldListenerTest.class.getResource("/eforms-sdk-tests/efx-2").toURI());
+    symbols = new SdkAnalyzerSymbolResolver("2.0", sdk);
+  }
+
+  private static List<Warning> check(final String template, final String field) {
+    return WithholdableFieldListener.warningsOf(CharStreams.fromString(template + "\n"),
+        new LineMap(), field::equals, symbols);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"BT-03-notice", "BT-02-notice@listName", "notice.noticeType@listName",
+      ".formType", "notice.formType", "Notice.formType"})
+  void warnsForTheSameFieldInEitherNotation(final String reference) {
+    final String template = "WITH notice DISPLAY ${concat(" + reference + ", '')};";
+    final List<Warning> warnings = check(template, "BT-03-notice");
+    assertEquals(1, warnings.size());
+    assertEquals("BT-03-notice", warnings.get(0).getFieldId());
+    assertEquals("line 1:" + template.indexOf(reference), warnings.get(0).getPosition());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"WITH BT-02-notice DISPLAY ${concat(@listName, '')};",
+      "WITH notice.noticeType DISPLAY ${concat(this@listName, '')};",
+      "WITH context:$n = notice DISPLAY ${concat($n::BT-02-notice@listName, '')};"})
+  void warnsOnceForTheAttributeFieldFromEachContext(final String template) {
+    var warnings = check(template, "BT-03-notice");
+    assertEquals(1, warnings.size());
+    assertEquals("BT-03-notice", warnings.getFirst().getFieldId());
+    assertTrue(check(template, "BT-02-notice").isEmpty());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "#{field|name|.formType}", "#{name|notice.noticeType@listName}",
+      "${.formType:isWithholdable}", "${BT-02-notice@listName:privacyCode}"})
+  void aMentionDoesNotDisplayAFieldValue(final String content) {
+    var template = "WITH notice DISPLAY " + content + ";";
+    assertTrue(check(template, "BT-03-notice").isEmpty());
+    assertTrue(check(template, "BT-02-notice").isEmpty());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"WITH notice DISPLAY ${.formType};",
+      "WITH notice DISPLAY ${notice.noticeType@listName};",
+      "WITH BT-02-notice DISPLAY ${@listName};",
+      "WITH context:$n = notice DISPLAY ${$n::BT-02-notice@listName};",
+      "WITH notice DISPLAY ${.formType:isMasked};",
+      "WITH notice UNLESS MASKED .formType DISPLAY x: ${concat(BT-03-notice, '')};",
+      "WITH notice WHEN MASKED BT-02-notice@listName DISPLAY x OTHERWISE DISPLAY ${concat(.formType, '')};",
+      "WITH notice UNLESS MASKED .noticeType@listName DISPLAY x: ${concat(.formType, '')};"})
+  void leavesProtectedValuesAloneInEitherNotation(final String template) {
+    assertEquals(List.of(), check(template, "BT-03-notice"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "WITH notice.legalBases DISPLAY x;\n\tDISPLAY y;\n\tWITH .identifier DISPLAY ${concat(this, '')};",
+      "WITH LocalLegalBasis DISPLAY ${concat(.identifier, '')};",
+      "WITH context:$b = notice.legalBases DISPLAY ${concat($b.identifier, '')};",
+      "WITH notice DISPLAY ${for context:$b in .legalBases return concat($b.identifier, '')};",
+      "WITH notice DISPLAY ${concat(.legalBases[at 1].identifier, '')};"})
+  void readsTheFieldInTheSelectedContext(final String template) {
+    final List<Warning> warnings = check(template, "BT-01(c)-Procedure");
+    assertEquals(1, warnings.size());
+    assertEquals("BT-01(c)-Procedure", warnings.get(0).getFieldId());
+  }
 
   private static List<Warning> warningsOf(final String template) {
     return WithholdableFieldListener.warningsOf(
         CharStreams.fromString("// View\n" + template + "\n"), new LineMap(),
         Set.of("BT-1-Withheld", "BT-3-Withheld"));
+  }
+
+  @Test
+  void delimitedIdsUseTheSameMetadataAsBareIds() {
+    var template = "WITH `ND-Root` DISPLAY ${concat(`BT-03-notice`, '')};";
+    assertEquals(1, check(template, "BT-03-notice").size());
+    var line = "WITH `ND-Root` DISPLAY ${concat(`BT-1-Withheld`, '')};";
+    assertEquals(1, warningsOf(line).size());
+    assertTrue(warningsOf(line.replace("DISPLAY", "UNLESS MASKED `BT-1-Withheld` DISPLAY")).isEmpty());
+  }
+
+  @Test
+  void nodeIdsAndMentionsAreNeverReadAsFieldValues() {
+    String line = "WITH context:$n = ND-Root DISPLAY #{node|name|ND-Root} "
+        + "${concat($n::ND-Root@languageID, BT-03-notice)};";
+    assertTrue(check(line, "ND-Root").isEmpty());
+    assertEquals(1, check(line, "BT-03-notice").size());
+  }
+
+  @Test
+  void aNavigationDisplaysOnlyItsTargetOrTheLinkedField() {
+    String value = "WITH ND-Root DISPLAY ${concat(BT-1-Withheld[at 1] -> BT-3-Withheld, '')};";
+    var warnings = warningsOf(value);
+    assertEquals(1, warnings.size());
+    assertEquals("BT-3-Withheld", warnings.getFirst().getFieldId());
+    assertTrue(warningsOf(value.replace("BT-3-Withheld", "BT-3-Withheld:justificationCode")).isEmpty());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"BT-03-notice", "BT-02-notice@listName", ".formType", "notice.noticeType@listName"})
+  void aSelectedFieldOnlyWarnsWhenItsValueIsUsedInACalculation(String field) {
+    var selected = field + "[at 1]";
+    assertTrue(check("WITH notice DISPLAY ${" + selected + ":rawValue};", "BT-03-notice").isEmpty());
+    assertTrue(check("WITH notice DISPLAY ${" + selected + ":isMasked};", "BT-03-notice").isEmpty());
+    assertTrue(check("WITH notice DISPLAY ${string(" + selected + ":publicationDate)};", "BT-03-notice").isEmpty());
+    assertEquals(1, check("WITH notice DISPLAY ${concat(" + selected + ":rawValue, '')};", "BT-03-notice").size());
+  }
+
+  @Test
+  void aContextVariableDisplaysTheSameProtectedFieldAsItsDeclaration() {
+    String start = "WITH context:$type = notice.formType ";
+    assertTrue(check(start + "DISPLAY ${$type};", "BT-03-notice").isEmpty());
+    assertTrue(check(start + "DISPLAY ${$type:rawValue};", "BT-03-notice").isEmpty());
+    assertTrue(check(start + "UNLESS MASKED $type DISPLAY x: ${concat($type, '')};", "BT-03-notice").isEmpty());
+    assertEquals(1, check(start + "DISPLAY ${concat($type, '')};", "BT-03-notice").size());
+    assertEquals(1, check(start + "DISPLAY test;\n\tWITH context:$copy = $type DISPLAY ${concat($copy, '')};",
+        "BT-03-notice").size());
   }
 
   @Test
@@ -314,7 +435,7 @@ class WithholdableFieldListenerTest {
       "WITH ND-Root DISPLAY ${BT-1-Withheld:rawValue[at 1]};",
       "WITH ND-Root DISPLAY ${BT-1-Withheld:preferredLanguageText[at 1]};",
       "WITH ND-Root DISPLAY ${preferred-language(BT-1-Withheld)};",
-      "WITH ND-Root DISPLAY ${BT-1-Withheld/@currencyID};",
+      "WITH ND-Root DISPLAY ${BT-1-Withheld@currencyID};",
       "WITH ND-Root DISPLAY ${if TRUE then BT-1-Withheld else ''};",
       "WITH ND-Root DISPLAY ${some text:$x in BT-2-Other satisfies BT-1-Withheld == $x};"})
   void warnsForAValueThatTheViewerDoesNotHide(final String template) {
@@ -330,7 +451,8 @@ class WithholdableFieldListenerTest {
       "WITH ND-Root DISPLAY "
           + "${string-join(for context:$o in BT-1-Withheld return string($o), ',')};",
       "WITH context:$c = BT-1-Withheld DISPLAY ${concat($c, '!')};",
-      "LET $d INDEX BT-1-Withheld BY BT-2-Other;\nWITH ND-Root DISPLAY ${$d['a']};",
+      "LET $d INDEX BT-1-Withheld BY BT-2-Other;\nWITH ND-Root DISPLAY ${$d[of 'a']};",
+      "LET $d INDEX BT-1-Withheld[at 1] BY BT-2-Other;\nWITH ND-Root DISPLAY ${$d[of 'a']};",
       "LET text:?f() = concat(BT-1-Withheld, 'a');\nWITH ND-Root DISPLAY ${?f()};"})
   void warnsForTheFieldsThatAVariableHolds(final String template) {
     assertEquals(1, warningsOf(template).size());
@@ -345,11 +467,12 @@ class WithholdableFieldListenerTest {
       "WITH ND-Root, text:$x = BT-1-Withheld DISPLAY a;\n"
           + "WITH context:$x = ND-Root DISPLAY ${concat($x::BT-2-Other, '!')};",
       "LET $d INDEX BT-1-Withheld BY BT-2-Other;\n"
-          + "WITH ND-Root UNLESS MASKED BT-1-Withheld DISPLAY x: ${$d['a']};",
+          + "WITH ND-Root UNLESS MASKED BT-1-Withheld DISPLAY x: ${$d[of 'a']};",
       "WITH ND-Root DISPLAY ${string(BT-1-Withheld:publicationDate)};",
       "WITH ND-Root DISPLAY ${concat(BT-2-Other[at BT-3-Withheld], '')};",
       "WITH ND-Root DISPLAY ${if BT-1-Withheld == 'a' then 'x' else 'y'};",
-      "LET $d INDEX BT-2-Other BY BT-1-Withheld;\nWITH ND-Root DISPLAY ${$d['a']};",
+      "LET $d INDEX BT-2-Other BY BT-1-Withheld;\nWITH ND-Root DISPLAY ${$d[of 'a']};",
+      "LET $d INDEX BT-2-Other BY 'a';\nWITH ND-Root DISPLAY ${$d[of BT-1-Withheld][at 1]};",
       "LET text:?n() = BT-1-Withheld;\nWITH ND-Root WHEN ?n() == 'x' DISPLAY y;",
       "LET text:?n() = BT-1-Withheld;\n"
           + "WITH ND-Root UNLESS MASKED BT-1-Withheld DISPLAY x: ${?n()};"})

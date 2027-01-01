@@ -1,0 +1,16 @@
+{
+  "id": "Notice",
+  "properties": [
+    { "name": "formType", "type": "primitive", "primitiveType": "code", "fieldId": "BT-03-notice" },
+    { "name": "noticeType", "type": "primitive", "primitiveType": "code", "fieldId": "BT-02-notice" },
+    {
+      "name": "legalBases",
+      "type": "entity",
+      "entityType": "LocalLegalBasis",
+      "nodeId": "ND-LocalLegalBasisWithID",
+      "properties": [
+        { "name": "identifier", "type": "primitive", "primitiveType": "id", "fieldId": "BT-01(c)-Procedure" }
+      ]
+    }
+  ]
+}

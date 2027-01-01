@@ -15,7 +15,7 @@ public enum SdkSection {
   // Leads the report when present: a validator that failed to run means the analysis is incomplete,
   // so it must not be buried below the content findings. Absent on a clean run (no "validator" facts).
   ANALYZER("Analyzer", "validator"),
-  FIELDS_AND_NODES("Fields & Nodes", "field", "node", "businessEntity", "fieldsAndNodesMetadata"),
+  FIELDS_AND_NODES("Fields & Nodes", "field", "node", "businessEntity", "businessEntityMetadata", "fieldsAndNodesMetadata"),
   NOTICE_TYPES("Notice Types", "noticeType", "noticeTypesIndex", "documentType"),
   CODELISTS("Codelists", "codelist", "codelistIndex"),
   TRANSLATIONS("Translations", "label"),

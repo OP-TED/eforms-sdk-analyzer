@@ -33,6 +33,7 @@ public class MarkupGeneratorMock implements MarkupGenerator {
           Map.entry(EfxDataType.Boolean.class, new Markup("boolean")), //
           Map.entry(EfxDataType.Number.class, new Markup("decimal")), //
           Map.entry(EfxDataType.Date.class, new Markup("date")), //
+          Map.entry(EfxDataType.DateTime.class, new Markup("date-time")), //
           Map.entry(EfxDataType.Time.class, new Markup("time")), //
           Map.entry(EfxDataType.Duration.class, new Markup("duration")), //
           Map.entry(EfxDataType.Node.class, new Markup("context")) //
